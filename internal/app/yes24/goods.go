@@ -4,10 +4,32 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/librarios/cli/internal/pkg/net"
 	"html"
 	"regexp"
+	"strings"
+
+	"github.com/librarios/cli/internal/pkg/net"
 )
+
+type BookInfo struct {
+	Title         string
+	Description   string
+	Genre         string
+	Keywords      []string
+	Authors       []string
+	Translators   []string
+	Reviewers     []string
+	Publisher     string
+	Isbn          string
+	PublishedDate string
+	Price         string
+	PriceCurrency string
+	Url           string
+}
+
+func (b *BookInfo) GetPublishedYear() string {
+	return b.PublishedDate[:4]
+}
 
 type GoodsInfo struct {
 	Name        string        `json:"name"`
@@ -47,7 +69,78 @@ func getGoodsHtml(id string) (string, error) {
 	return net.GetHtml(url)
 }
 
-func extractGoodsInfo(htmlText string) (*GoodsInfo, error) {
+func newBookInfoFromGoodsInfo(info GoodsInfo) *BookInfo {
+	keywords := strings.Split(info.Keywords, ",")
+	authors, translators, reviewers := parseAuthor(info.Author.Name)
+	work := info.WorkExample[0]
+
+	return &BookInfo{
+		Title:         html.UnescapeString(info.Name),
+		Description:   info.Description,
+		Genre:         info.Genre,
+		Keywords:      keywords,
+		Authors:       authors,
+		Translators:   translators,
+		Reviewers:     reviewers,
+		Publisher:     info.Publisher.Name,
+		Isbn:          work.Isbn,
+		PublishedDate: work.DatePublished,
+		Price:         work.PotentialAction.ExpectsAcceptanceOf.Price,
+		PriceCurrency: work.PotentialAction.ExpectsAcceptanceOf.PriceCurrency,
+		Url:           info.Url,
+	}
+}
+
+func removeSuffix(s string, suffixes []string) (string, bool) {
+	for _, suffix := range suffixes {
+		if strings.HasSuffix(s, suffix) {
+			return strings.CutSuffix(s, suffix)
+		}
+	}
+	return s, false
+}
+
+func parseAuthor(str string) ([]string, []string, []string) {
+	tokens := strings.Split(str, "/")
+
+	var authors, translators, reviewers []string
+
+	for i, token := range tokens {
+		var before string
+		found := false
+
+		if before, found = removeSuffix(token, []string{" 저", " 공저"}); found {
+			authors = strings.Split(before, ",")
+		}
+
+		if !found {
+			if before, found = removeSuffix(token, []string{" 역", " 공역"}); found {
+				translators = strings.Split(before, ",")
+			}
+		}
+
+		if !found {
+			if before, found = removeSuffix(token, []string{" 감수"}); found {
+				reviewers = strings.Split(before, ",")
+			}
+		}
+
+		if !found {
+			switch i {
+			case 0:
+				authors = strings.Split(token, ",")
+			case 1:
+				translators = strings.Split(token, ",")
+			case 2:
+				reviewers = strings.Split(token, ",")
+			}
+		}
+	}
+
+	return authors, translators, reviewers
+}
+
+func extractBookInfo(htmlText string) (*BookInfo, error) {
 	re := regexp.MustCompile(`(?m)<script type="application/ld\+json">((\n|.)*?)</script>`)
 	matches := re.FindStringSubmatch(htmlText)
 	if len(matches) == 0 {
@@ -61,8 +154,6 @@ func extractGoodsInfo(htmlText string) (*GoodsInfo, error) {
 		return nil, err
 	}
 
-	// unescape title
-	info.Name = html.UnescapeString(info.Name)
-
-	return &info, nil
+	bookInfo := newBookInfoFromGoodsInfo(info)
+	return bookInfo, nil
 }

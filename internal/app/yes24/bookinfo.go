@@ -6,45 +6,18 @@ import (
 	"strings"
 )
 
-type BookInfo struct {
-	Title         string
-	Isbn          string
-	Author        string
-	PublishedDate string
-	Publisher     string
-	Price         string
-	PriceCurrency string
-}
-
-func (s *BookInfo) GetPublishedYear() string {
-	return s.PublishedDate[:4]
-}
-
 func GetBookInfo(id string) (*BookInfo, error) {
 	html, err := getGoodsHtml(id)
 	if err != nil {
 		return nil, err
 	}
 
-	info, err := extractGoodsInfo(html)
+	book, err := extractBookInfo(html)
 	if err != nil {
 		return nil, err
 	}
 
-	bookInfo := BookInfo{
-		Title:     info.Name,
-		Author:    info.Author.Name,
-		Publisher: info.Publisher.Name,
-	}
-	if len(info.WorkExample) > 0 {
-		work := info.WorkExample[0]
-		bookInfo.Isbn = work.Isbn
-		bookInfo.PublishedDate = work.DatePublished
-		bookInfo.Price = work.PotentialAction.ExpectsAcceptanceOf.Price
-		bookInfo.PriceCurrency = work.PotentialAction.ExpectsAcceptanceOf.PriceCurrency
-	}
-
-	return &bookInfo, nil
+	return book, nil
 }
 
 func WriteBookInfo(info *BookInfo, filename string) error {
