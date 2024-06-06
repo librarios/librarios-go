@@ -4,46 +4,82 @@ vars:
   DIST_DIR: ./dist
 
 tasks:
+  # --------------------------------------------------------------------------
+  # internal tasks
+  # --------------------------------------------------------------------------
   build:
+    internal: true
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/yes24 ./cmd/yes24
+      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}} ./cmd/{{.APP}}
     env:
       CGO_ENABLED: 0
+    requires:
+      vars: [APP]
+       
 
   build-windows-amd64:
+    internal: true
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/yes24-windows-amd64.exe ./cmd/yes24
+      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}}-windows-amd64.exe ./cmd/{{.APP}}
     env:
       CGO_ENABLED: 0
       GOOS: windows
       GOARCH: amd64
+    requires:
+      vars: [APP]
 
   build-darwin-arm64:
+    internal: true
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/yes24-darwin-arm64 ./cmd/yes24
+      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}}-darwin-arm64 ./cmd/{{.APP}}
     env:
       CGO_ENABLED: 0
       GOOS: darwin
       GOARCH: arm64
+    requires:
+      vars: [APP]
 
   build-linux-amd64:
+    internal: true
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/yes24-linux-amd64 ./cmd/yes24
+      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}}-linux-amd64 ./cmd/{{.APP}}
     env:
       CGO_ENABLED: 0
       GOOS: linux
       GOARCH: amd64
+    requires:
+      vars: [APP]
 
-  build-all:
+  # --------------------------------------------------------------------------
+  # yes24
+  # --------------------------------------------------------------------------
+  build-yes24:
+    cmds:
+      - task: build
+        vars:
+          APP: yes24
+
+  build-yes24-all:
     cmds:
       - task: build-windows-amd64
+        vars:
+          APP: yes24
       - task: build-darwin-arm64
+        vars:
+          APP: yes24
       - task: build-linux-amd64
+        vars:
+          APP: yes24
 
-  run:
+  run-yes24:
     cmds:
       - go run cmd/yes24/main.go {{.CLI_ARGS}}
 
+  # --------------------------------------------------------------------------
+  # test
+  # --------------------------------------------------------------------------
   test:
     cmds:
       - go test -count=1 ./...
+
+
