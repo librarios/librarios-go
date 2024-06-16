@@ -24,7 +24,7 @@ func newScanCmd() *cobra.Command {
 }
 
 func runScan(directory string, output string) {
-	scanInfoList, err := scan.ScanDir(directory)
+	scanInfoList, err := scan.ProcessDir(directory)
 	if err != nil {
 		slog.Error("failed to scan info files", "directory", directory, "error", err)
 		os.Exit(1)

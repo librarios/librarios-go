@@ -2,6 +2,7 @@ package scan
 
 import (
 	"bufio"
+	"github.com/librarios/cli/internal/pkg/xfile"
 	"log/slog"
 	"os"
 	"path"
@@ -10,11 +11,18 @@ import (
 )
 
 type Book struct {
-	ISBN13  string `json:"isbn13,omitempty"`
-	ISBN10  string `json:"isbn10,omitempty"`
-	Title   string `json:"title,omitempty"`
-	PubDate string `json:"pubDate,omitempty"`
-	Price   string `json:"price,omitempty"`
+	ISBN13     string `json:"isbn13,omitempty"`
+	ISBN10     string `json:"isbn10,omitempty"`
+	Title      string `json:"title,omitempty"`
+	PubDate    string `json:"pubDate,omitempty"`
+	RevPubDate string `json:"revPubDate,omitempty"`
+	Price      string `json:"price,omitempty"`
+}
+
+type Buy struct {
+	Owner string `json:"owner,omitempty"`
+	Date  string `json:"date,omitempty"`
+	Price string `json:"price,omitempty"`
 }
 
 type Scan struct {
@@ -24,11 +32,18 @@ type Scan struct {
 }
 
 type ScanInfo struct {
-	Scan       *Scan `json:"scan,omitempty"`
 	Book       *Book `json:"book,omitempty"`
+	Buy        *Buy  `json:"buy,omitempty"`
 	OriginBook *Book `json:"originBook,omitempty"`
+	Scan       *Scan `json:"scan,omitempty"`
 }
 
+func (sb *ScanInfo) ensureBuyCreated() *Buy {
+	if sb.Buy == nil {
+		sb.Buy = &Buy{}
+	}
+	return sb.Buy
+}
 func (sb *ScanInfo) ensureOriginBookCreated() *Book {
 	if sb.OriginBook == nil {
 		sb.OriginBook = &Book{}
@@ -75,6 +90,10 @@ func (sb *ScanInfo) setScanPages(pages int16) {
 	sb.ensureScanCreated().Pages = pages
 }
 
+func (sb *ScanInfo) setScanFile(filename string) {
+	sb.ensureScanCreated().Filename = filename
+}
+
 func readScanInfoFromFile(filename string) (*ScanInfo, error) {
 	file, err := os.Open(filename)
 	if err != nil {
@@ -105,8 +124,11 @@ func readScanInfo(scanner *bufio.Scanner) (*ScanInfo, error) {
 		line := scanner.Text()
 
 		tokens := strings.SplitN(line, "=", 2)
-		key := tokens[0]
-		value := tokens[1]
+		key := strings.TrimSpace(tokens[0])
+		value := ""
+		if len(tokens) >= 2 {
+			value = strings.TrimSpace(tokens[1])
+		}
 
 		switch key {
 		case "origPubDate":
@@ -123,8 +145,18 @@ func readScanInfo(scanner *bufio.Scanner) (*ScanInfo, error) {
 			scanBook.setISBN(value)
 		case "pubDate":
 			scanBook.Book.PubDate = value
+		case "revPubDate":
+			scanBook.Book.RevPubDate = value
 		case "price":
 			scanBook.Book.Price = value
+		case "owner":
+			scanBook.ensureBuyCreated().Owner = value
+		case "boughtDate":
+			scanBook.ensureBuyCreated().Date = value
+		case "boughtPrice":
+			scanBook.ensureBuyCreated().Price = value
+		default:
+			slog.Warn("unhandled key", "key", key)
 		}
 	}
 	return scanBook, nil
@@ -137,8 +169,24 @@ func isScanInfoFile(filename string) bool {
 	return strings.ToLower(ext) == ".txt" && base != ext
 }
 
-// ScanDir scans directory to find scan information files.
-func ScanDir(dir string) ([]*ScanInfo, error) {
+// findScanFilename 은 주어진 디렉토리에 있는 pdf, zip 형식의 북스캔 파일을 찾아서 파일경로를 반환합니다.
+func findScanFilename(dir string, scanInfoFilename string) (string, bool) {
+	candidates := []string{
+		xfile.ReplaceExt(scanInfoFilename, ".zip"),
+		xfile.ReplaceExt(scanInfoFilename, ".pdf"),
+		xfile.ReplaceExt(dir, ".zip"),
+		xfile.ReplaceExt(dir, ".pdf"),
+	}
+	for _, candidate := range candidates {
+		if xfile.Exists(candidate) {
+			return candidate, true
+		}
+	}
+	return "", false
+}
+
+// ProcessDir scans directory to find scan information files.
+func ProcessDir(dir string) ([]*ScanInfo, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
@@ -150,7 +198,7 @@ func ScanDir(dir string) ([]*ScanInfo, error) {
 
 		// recursive scan sub directories
 		if entry.IsDir() {
-			list, err := ScanDir(filename)
+			list, err := ProcessDir(filename)
 			if err != nil {
 				return nil, err
 			}
@@ -163,10 +211,18 @@ func ScanDir(dir string) ([]*ScanInfo, error) {
 			continue
 		}
 
-		// read file
+		// read scan info
+		//slog.Info("reading scan info", "filename", filename)
 		scanInfo, err := readScanInfoFromFile(filename)
 		if err != nil {
 			return nil, err
+		}
+
+		// scan filename
+		if scanFilename, found := findScanFilename(dir, filename); found {
+			scanInfo.setScanFile(scanFilename)
+		} else {
+			slog.Warn("failed to find scan file", "dir", dir)
 		}
 
 		scanInfoList = append(scanInfoList, scanInfo)
