@@ -1,0 +1,7 @@
+isbn=9791198140838
+origPubDate=2023
+origTitle=Efficient Go
+pubDate=2023-09-08
+scanDate=2023-12-30
+scanPages=573
+price=36000

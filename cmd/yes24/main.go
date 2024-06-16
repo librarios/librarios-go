@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/librarios/cli/internal/app/yes24"
+	"github.com/librarios/cli/internal/pkg/model"
 )
 
 type CmdArgs struct {
@@ -36,7 +37,7 @@ func parseArgs() CmdArgs {
 	}
 }
 
-func createFilename(bookInfo *yes24.BookInfo, cmdArgs CmdArgs) string {
+func createFilename(bookInfo *model.BookInfo, cmdArgs CmdArgs) string {
 	if cmdArgs.author {
 		author := strings.Join(bookInfo.Authors, ",")
 		return yes24.NormalizeFilename(
@@ -61,7 +62,7 @@ func main() {
 	basename := createFilename(info, args)
 
 	bookInfoFilename := fmt.Sprintf("%s.txt", basename)
-	if err = yes24.WriteBookInfo(info, bookInfoFilename); err != nil {
+	if err := yes24.WriteBookInfo(info, bookInfoFilename); err != nil {
 		slog.Error("failed to write book info", "id", args.id, "error", err.Error())
 		os.Exit(1)
 	}

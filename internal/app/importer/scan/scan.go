@@ -1,0 +1,175 @@
+package scan
+
+import (
+	"bufio"
+	"log/slog"
+	"os"
+	"path"
+	"strconv"
+	"strings"
+)
+
+type Book struct {
+	ISBN13  string `json:"isbn13,omitempty"`
+	ISBN10  string `json:"isbn10,omitempty"`
+	Title   string `json:"title,omitempty"`
+	PubDate string `json:"pubDate,omitempty"`
+	Price   string `json:"price,omitempty"`
+}
+
+type Scan struct {
+	Filename string `json:"file,omitempty"`
+	Date     string `json:"date,omitempty"`
+	Pages    int16  `json:"pages,omitempty"`
+}
+
+type ScanInfo struct {
+	Scan       *Scan `json:"scan,omitempty"`
+	Book       *Book `json:"book,omitempty"`
+	OriginBook *Book `json:"originBook,omitempty"`
+}
+
+func (sb *ScanInfo) ensureOriginBookCreated() *Book {
+	if sb.OriginBook == nil {
+		sb.OriginBook = &Book{}
+	}
+	return sb.OriginBook
+}
+func (sb *ScanInfo) ensureScanCreated() *Scan {
+	if sb.Scan == nil {
+		sb.Scan = &Scan{}
+	}
+	return sb.Scan
+}
+
+func (sb *ScanInfo) setOriginBookTitle(title string) {
+	if len(title) > 0 {
+		sb.ensureOriginBookCreated().Title = title
+	}
+}
+
+func (sb *ScanInfo) setOriginBookPubDate(pubDate string) {
+	if len(pubDate) > 0 {
+		sb.ensureOriginBookCreated().PubDate = pubDate
+	}
+}
+
+func (sb *ScanInfo) setISBN(isbn string) {
+	switch len(isbn) {
+	case 13:
+		sb.Book.ISBN13 = isbn
+	case 10:
+		sb.Book.ISBN10 = isbn
+	default:
+		slog.Warn("Invalid isbn number", "isbn", isbn)
+	}
+}
+
+func (sb *ScanInfo) setScanDate(scanDate string) {
+	if len(scanDate) > 0 {
+		sb.ensureScanCreated().Date = scanDate
+	}
+}
+
+func (sb *ScanInfo) setScanPages(pages int16) {
+	sb.ensureScanCreated().Pages = pages
+}
+
+func readScanInfoFromFile(filename string) (*ScanInfo, error) {
+	file, err := os.Open(filename)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = file.Close()
+	}()
+
+	scanner := bufio.NewScanner(file)
+	return readScanInfo(scanner)
+}
+
+func readScanInfoFromText(text string) (*ScanInfo, error) {
+	reader := strings.NewReader(text)
+	scanner := bufio.NewScanner(reader)
+	return readScanInfo(scanner)
+}
+
+func readScanInfo(scanner *bufio.Scanner) (*ScanInfo, error) {
+	scanBook := &ScanInfo{
+		Scan:       nil,
+		Book:       &Book{},
+		OriginBook: nil,
+	}
+
+	for scanner.Scan() {
+		line := scanner.Text()
+
+		tokens := strings.SplitN(line, "=", 2)
+		key := tokens[0]
+		value := tokens[1]
+
+		switch key {
+		case "origPubDate":
+			scanBook.setOriginBookPubDate(value)
+		case "origTitle":
+			scanBook.setOriginBookTitle(value)
+		case "scanDate":
+			scanBook.setScanDate(value)
+		case "scanPages":
+			if pages, err := strconv.ParseInt(value, 10, 16); err == nil {
+				scanBook.setScanPages(int16(pages))
+			}
+		case "isbn":
+			scanBook.setISBN(value)
+		case "pubDate":
+			scanBook.Book.PubDate = value
+		case "price":
+			scanBook.Book.Price = value
+		}
+	}
+	return scanBook, nil
+}
+
+// isScanInfoFile 은 주어진 파일이 스캔 정보를 담고 있는 텍스트 파일인지 확인합니다.
+func isScanInfoFile(filename string) bool {
+	base := path.Base(filename)
+	ext := path.Ext(base)
+	return strings.ToLower(ext) == ".txt" && base != ext
+}
+
+// ScanDir scans directory to find scan information files.
+func ScanDir(dir string) ([]*ScanInfo, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+
+	var scanInfoList []*ScanInfo
+	for _, entry := range entries {
+		filename := path.Join(dir, entry.Name())
+
+		// recursive scan sub directories
+		if entry.IsDir() {
+			list, err := ScanDir(filename)
+			if err != nil {
+				return nil, err
+			}
+			scanInfoList = append(scanInfoList, list...)
+			continue
+		}
+
+		// check if scanInfo file
+		if !isScanInfoFile(filename) {
+			continue
+		}
+
+		// read file
+		scanInfo, err := readScanInfoFromFile(filename)
+		if err != nil {
+			return nil, err
+		}
+
+		scanInfoList = append(scanInfoList, scanInfo)
+	}
+	return scanInfoList, nil
+}

@@ -1,0 +1,7 @@
+isbn=9791161758169
+origPubDate=2022
+origTitle=Pro Go: The Complete Guide to Programming Reliable and Efficient Software Using Golang
+pubDate=2024-01-30
+scanDate=2024-05-05
+scanPages=
+price=45000

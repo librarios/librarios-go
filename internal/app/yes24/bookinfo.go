@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/librarios/cli/internal/pkg/model"
 )
 
-func GetBookInfo(id string) (*BookInfo, error) {
+func GetBookInfo(id string) (*model.BookInfo, error) {
 	html, err := getGoodsHtml(id)
 	if err != nil {
 		return nil, err
@@ -20,7 +22,7 @@ func GetBookInfo(id string) (*BookInfo, error) {
 	return book, nil
 }
 
-func WriteBookInfo(info *BookInfo, filename string) error {
+func WriteBookInfo(info *model.BookInfo, filename string) error {
 	lines := []string{
 		fmt.Sprintf("isbn=%s", info.Isbn),
 		"origPubDate=",

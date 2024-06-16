@@ -8,28 +8,9 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/librarios/cli/internal/pkg/model"
 	"github.com/librarios/cli/internal/pkg/net"
 )
-
-type BookInfo struct {
-	Title         string
-	Description   string
-	Genre         string
-	Keywords      []string
-	Authors       []string
-	Translators   []string
-	Reviewers     []string
-	Publisher     string
-	Isbn          string
-	PublishedDate string
-	Price         string
-	PriceCurrency string
-	Url           string
-}
-
-func (b *BookInfo) GetPublishedYear() string {
-	return b.PublishedDate[:4]
-}
 
 type GoodsInfo struct {
 	Name        string        `json:"name"`
@@ -69,12 +50,12 @@ func getGoodsHtml(id string) (string, error) {
 	return net.GetHtml(url)
 }
 
-func newBookInfoFromGoodsInfo(info GoodsInfo) *BookInfo {
+func newBookInfoFromGoodsInfo(info GoodsInfo) *model.BookInfo {
 	keywords := strings.Split(info.Keywords, ",")
 	authors, translators, reviewers := parseAuthor(info.Author.Name)
 	work := info.WorkExample[0]
 
-	return &BookInfo{
+	return &model.BookInfo{
 		Title:         html.UnescapeString(info.Name),
 		Description:   info.Description,
 		Genre:         info.Genre,
@@ -140,7 +121,7 @@ func parseAuthor(str string) ([]string, []string, []string) {
 	return authors, translators, reviewers
 }
 
-func extractBookInfo(htmlText string) (*BookInfo, error) {
+func extractBookInfo(htmlText string) (*model.BookInfo, error) {
 	re := regexp.MustCompile(`(?m)<script type="application/ld\+json">((\n|.)*?)</script>`)
 	matches := re.FindStringSubmatch(htmlText)
 	if len(matches) == 0 {

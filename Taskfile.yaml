@@ -51,6 +51,31 @@ tasks:
       vars: [APP]
 
   # --------------------------------------------------------------------------
+  # importer
+  # --------------------------------------------------------------------------
+  build-importer:
+    cmds:
+      - task: build
+        vars:
+          APP: importer
+
+  build-importer-all:
+    cmds:
+      - task: build-windows-amd64
+        vars:
+          APP: importer
+      - task: build-darwin-arm64
+        vars:
+          APP: importer
+      - task: build-linux-amd64
+        vars:
+          APP: importer
+
+  run-importer:
+    cmds:
+      - go run cmd/importer/main.go {{.CLI_ARGS}}
+
+  # --------------------------------------------------------------------------
   # yes24
   # --------------------------------------------------------------------------
   build-yes24:

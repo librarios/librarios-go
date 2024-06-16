@@ -1,0 +1,7 @@
+isbn=9791161752952
+origPubDate=2017
+origTitle=Learning Functional Programming in Go: Change the way you approach your applications using functional programming in Go
+pubDate=2019-05-24
+scanDate=2023-05-01
+scanPages=748
+price=40000
