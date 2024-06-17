@@ -2,6 +2,7 @@ package scan
 
 import (
 	"bufio"
+	"context"
 	"github.com/librarios/cli/internal/pkg/xfile"
 	"log/slog"
 	"os"
@@ -94,7 +95,7 @@ func (sb *ScanInfo) setScanFile(filename string) {
 	sb.ensureScanCreated().Filename = filename
 }
 
-func readScanInfoFromFile(filename string) (*ScanInfo, error) {
+func readScanInfoFromFile(ctx context.Context, filename string) (*ScanInfo, error) {
 	file, err := os.Open(filename)
 	if err != nil {
 		return nil, err
@@ -104,16 +105,16 @@ func readScanInfoFromFile(filename string) (*ScanInfo, error) {
 	}()
 
 	scanner := bufio.NewScanner(file)
-	return readScanInfo(scanner)
+	return readScanInfo(context.WithValue(ctx, "filename", filename), scanner)
 }
 
 func readScanInfoFromText(text string) (*ScanInfo, error) {
 	reader := strings.NewReader(text)
 	scanner := bufio.NewScanner(reader)
-	return readScanInfo(scanner)
+	return readScanInfo(context.Background(), scanner)
 }
 
-func readScanInfo(scanner *bufio.Scanner) (*ScanInfo, error) {
+func readScanInfo(ctx context.Context, scanner *bufio.Scanner) (*ScanInfo, error) {
 	scanBook := &ScanInfo{
 		Scan:       nil,
 		Book:       &Book{},
@@ -156,7 +157,7 @@ func readScanInfo(scanner *bufio.Scanner) (*ScanInfo, error) {
 		case "boughtPrice":
 			scanBook.ensureBuyCreated().Price = value
 		default:
-			slog.Warn("unhandled key", "key", key)
+			slog.Warn("unhandled key", "key", key, "filename", ctx.Value("filename"))
 		}
 	}
 	return scanBook, nil
@@ -171,17 +172,20 @@ func isScanInfoFile(filename string) bool {
 
 // findScanFilename 은 주어진 디렉토리에 있는 pdf, zip 형식의 북스캔 파일을 찾아서 파일경로를 반환합니다.
 func findScanFilename(dir string, scanInfoFilename string) (string, bool) {
+	dirBasename := path.Base(dir)
+
 	candidates := []string{
 		xfile.ReplaceExt(scanInfoFilename, ".zip"),
 		xfile.ReplaceExt(scanInfoFilename, ".pdf"),
-		xfile.ReplaceExt(dir, ".zip"),
-		xfile.ReplaceExt(dir, ".pdf"),
+		path.Join(dir, dirBasename+".zip"),
+		path.Join(dir, dirBasename+".pdf"),
 	}
 	for _, candidate := range candidates {
 		if xfile.Exists(candidate) {
 			return candidate, true
 		}
 	}
+
 	return "", false
 }
 
@@ -213,7 +217,7 @@ func ProcessDir(dir string) ([]*ScanInfo, error) {
 
 		// read scan info
 		//slog.Info("reading scan info", "filename", filename)
-		scanInfo, err := readScanInfoFromFile(filename)
+		scanInfo, err := readScanInfoFromFile(context.Background(), filename)
 		if err != nil {
 			return nil, err
 		}
@@ -222,7 +226,7 @@ func ProcessDir(dir string) ([]*ScanInfo, error) {
 		if scanFilename, found := findScanFilename(dir, filename); found {
 			scanInfo.setScanFile(scanFilename)
 		} else {
-			slog.Warn("failed to find scan file", "dir", dir)
+			slog.Warn("cannot find scan file", "filename", filename)
 		}
 
 		scanInfoList = append(scanInfoList, scanInfo)
