@@ -30,3 +30,5 @@ go.work
 .envrc
 .direnv
 
+# output
+*.ndjson

@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"github.com/librarios/cli/internal/app/importer/scan"
 	"github.com/spf13/cobra"
 	"log/slog"
@@ -24,7 +25,7 @@ func newScanCmd() *cobra.Command {
 }
 
 func runScan(directory string, output string) {
-	scanInfoList, err := scan.ProcessDir(directory)
+	scanInfoList, err := scan.ProcessDir(context.Background(), directory)
 	if err != nil {
 		slog.Error("failed to scan info files", "directory", directory, "error", err)
 		os.Exit(1)
