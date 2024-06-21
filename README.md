@@ -9,3 +9,10 @@ $ task build-yes24
 $ task build-yes24-all
 $ task run-yes24
 ```
+
+### importer
+
+```shell
+# Scan book information files from '/mnt/ebooks/scan' and export to 'books.ndjson'
+$ task run-importer -- scan /mnt/ebooks/scan -o books.ndjson
+```
