@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/librarios/cli/internal/app/importer/cmd"
+	"github.com/librarios/librarios-go/internal/app/importer/cmd"
 )
 
 func main() {

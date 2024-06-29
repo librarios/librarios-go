@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/librarios/cli/internal/app/yes24"
-	"github.com/librarios/cli/internal/pkg/model"
+	"github.com/librarios/librarios-go/internal/app/yes24"
+	"github.com/librarios/librarios-go/internal/pkg/model"
 )
 
 type CmdArgs struct {

@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/librarios/cli/internal/pkg/model"
-	"github.com/librarios/cli/internal/pkg/net"
+	"github.com/librarios/librarios-go/internal/pkg/model"
+	"github.com/librarios/librarios-go/internal/pkg/net"
 )
 
 type GoodsInfo struct {

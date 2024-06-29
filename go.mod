@@ -1,4 +1,4 @@
-module github.com/librarios/cli
+module github.com/librarios/librarios-go
 
 go 1.22.3
 

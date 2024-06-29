@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"context"
-	"github.com/librarios/cli/internal/app/importer/scan"
+	"github.com/librarios/librarios-go/internal/app/importer/scan"
 	"github.com/spf13/cobra"
 	"log/slog"
 	"os"

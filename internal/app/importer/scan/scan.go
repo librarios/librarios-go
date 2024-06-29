@@ -3,7 +3,7 @@ package scan
 import (
 	"bufio"
 	"context"
-	"github.com/librarios/cli/internal/pkg/xfile"
+	"github.com/librarios/librarios-go/internal/pkg/xfile"
 	"log/slog"
 	"os"
 	"path"

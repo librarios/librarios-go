@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/librarios/cli/internal/pkg/net"
+	"github.com/librarios/librarios-go/internal/pkg/net"
 	"log/slog"
 	"os"
 	"path/filepath"

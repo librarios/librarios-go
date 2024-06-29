@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/librarios/cli/internal/pkg/model"
+	"github.com/librarios/librarios-go/internal/pkg/model"
 )
 
 func GetBookInfo(id string) (*model.BookInfo, error) {
