@@ -3,21 +3,55 @@ package main
 import (
 	"flag"
 	"fmt"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/librarios/librarios-go/internal/app/yes24"
 	"log/slog"
 	"os"
-	"strings"
-
-	"github.com/librarios/librarios-go/internal/app/yes24"
-	"github.com/librarios/librarios-go/internal/pkg/model"
 )
 
-type CmdArgs struct {
+var logger *slog.Logger
+
+type CLIOptions struct {
 	id      string
 	author  bool
 	preview bool
 }
 
-func parseArgs() CmdArgs {
+func startCLI(opts CLIOptions) {
+	info, err := yes24.GetBookInfo(opts.id)
+	if err != nil {
+		logger.Error("failed to get book info", "id", opts.id, "error", err.Error())
+		os.Exit(1)
+	}
+
+	basename := yes24.CreateFilename(info, opts.author)
+
+	bookInfoFilename := fmt.Sprintf("%s.txt", basename)
+	if err := yes24.WriteBookInfo(info, bookInfoFilename); err != nil {
+		logger.Error("failed to write book info", "id", opts.id, "error", err.Error())
+		os.Exit(1)
+	}
+
+	if opts.preview {
+		if err := yes24.DownloadPreviewImages(opts.id, basename); err != nil {
+			logger.Error("failed to download preview images", "error", err.Error())
+			os.Exit(1)
+		}
+	}
+}
+
+func startTUI() {
+	p := tea.NewProgram(yes24.InitialModel())
+	if _, err := p.Run(); err != nil {
+		logger.Error("failed to start", err)
+	}
+}
+
+func main() {
+	logLevel := new(slog.LevelVar)
+	logger = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: logLevel}))
+	yes24.SetLogger(logger)
+
 	author := flag.Bool("author", false, "insert author to filename")
 	preview := flag.Bool("preview", true, "download preview images")
 
@@ -26,51 +60,14 @@ func parseArgs() CmdArgs {
 	args := flag.Args()
 
 	if len(args) == 0 {
-		slog.Error("goods id is not set")
-		os.Exit(1)
-	}
-
-	return CmdArgs{
-		id:      args[0],
-		author:  *author,
-		preview: *preview,
-	}
-}
-
-func createFilename(bookInfo *model.BookInfo, cmdArgs CmdArgs) string {
-	if cmdArgs.author {
-		author := strings.Join(bookInfo.Authors, ",")
-		return yes24.NormalizeFilename(
-			fmt.Sprintf("%s - %s (%s)", author, bookInfo.Title, bookInfo.GetPublishedYear()),
-		)
+		logLevel.Set(slog.LevelError)
+		startTUI()
 	} else {
-		return yes24.NormalizeFilename(
-			fmt.Sprintf("%s (%s)", bookInfo.Title, bookInfo.GetPublishedYear()),
-		)
-	}
-}
-
-func main() {
-	args := parseArgs()
-
-	info, err := yes24.GetBookInfo(args.id)
-	if err != nil {
-		slog.Error("failed to get book info", "id", args.id, "error", err.Error())
-		os.Exit(1)
-	}
-
-	basename := createFilename(info, args)
-
-	bookInfoFilename := fmt.Sprintf("%s.txt", basename)
-	if err := yes24.WriteBookInfo(info, bookInfoFilename); err != nil {
-		slog.Error("failed to write book info", "id", args.id, "error", err.Error())
-		os.Exit(1)
-	}
-
-	if args.preview {
-		if err := yes24.DownloadPreviewImages(args.id, basename); err != nil {
-			slog.Error("failed to download preview images", "error", err.Error())
-			os.Exit(1)
-		}
+		logLevel.Set(slog.LevelInfo)
+		startCLI(CLIOptions{
+			id:      args[0],
+			author:  *author,
+			preview: *preview,
+		})
 	}
 }

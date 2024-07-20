@@ -147,7 +147,7 @@ tasks:
 
   run-yes24:
     cmds:
-      - go run cmd/yes24/main.go {{.CLI_ARGS}}
+      - go run cmd/yes24/*.go {{.CLI_ARGS}}
 
   # --------------------------------------------------------------------------
   # test

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/librarios/librarios-go/internal/pkg/net"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -95,7 +94,7 @@ func DownloadPreviewImages(id string, dir string) error {
 		if err = net.Download(url, outputFilename); err != nil {
 			return fmt.Errorf("failed to download %s : %+v", url, err)
 		} else {
-			slog.Info("downloaded", "filename", outputFilename)
+			logger.Info("downloaded", "filename", outputFilename)
 		}
 	}
 

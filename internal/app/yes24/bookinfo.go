@@ -22,6 +22,19 @@ func GetBookInfo(id string) (*model.BookInfo, error) {
 	return book, nil
 }
 
+func CreateFilename(bookInfo *model.BookInfo, includeAuthor bool) string {
+	if includeAuthor {
+		author := strings.Join(bookInfo.Authors, ",")
+		return NormalizeFilename(
+			fmt.Sprintf("%s - %s (%s)", author, bookInfo.Title, bookInfo.GetPublishedYear()),
+		)
+	} else {
+		return NormalizeFilename(
+			fmt.Sprintf("%s (%s)", bookInfo.Title, bookInfo.GetPublishedYear()),
+		)
+	}
+}
+
 func WriteBookInfo(info *model.BookInfo, filename string) error {
 	lines := []string{
 		fmt.Sprintf("isbn=%s", info.Isbn),
