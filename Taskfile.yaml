@@ -15,7 +15,7 @@ tasks:
       CGO_ENABLED: 0
     requires:
       vars: [APP]
-       
+
 
   build-windows-amd64:
     internal: true
@@ -57,6 +57,7 @@ tasks:
   build-all:
     cmds:
       - task: build-importer-all
+      - task: build-librarios-all
       - task: build-yes24-all
 
   # --------------------------------------------------------------------------
@@ -83,6 +84,37 @@ tasks:
   run-importer:
     cmds:
       - go run cmd/importer/main.go {{.CLI_ARGS}}
+
+  # --------------------------------------------------------------------------
+  # librarios
+  # --------------------------------------------------------------------------
+  build-librarios:
+    cmds:
+      - task: build
+        vars:
+          APP: librarios
+
+  build-librarios-all:
+    cmds:
+      - task: build-windows-amd64
+        vars:
+          APP: librarios
+      - task: build-darwin-arm64
+        vars:
+          APP: librarios
+      - task: build-linux-amd64
+        vars:
+          APP: librarios
+
+  run-librarios:
+    cmds:
+      - go run cmd/librarios/main.go {{.CLI_ARGS}}
+
+  run-librarios-compose:
+    cmds:
+      - go run cmd/librarios/main.go {{.CLI_ARGS}}
+    env:
+      GOYAVE_ENV: compose
 
   # --------------------------------------------------------------------------
   # yes24
@@ -115,5 +147,9 @@ tasks:
   test:
     cmds:
       - go test -count=1 ./...
+
+  test-librarios:
+    cmds:
+      - go test -count=1 ./internal/app/librarios/...
 
 

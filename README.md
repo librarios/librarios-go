@@ -16,3 +16,11 @@ $ task run-yes24
 # Scan book information files from '/mnt/ebooks/scan' and export to 'books.ndjson'
 $ task run-importer -- scan /mnt/ebooks/scan -o books.ndjson
 ```
+
+### librarios server
+
+```shell
+$ task build-librarios
+$ task build-librarios-all
+$ task run-librarios
+```

@@ -32,3 +32,6 @@ go.work
 
 # output
 *.ndjson
+
+# local configuration file
+config.json

@@ -1,0 +1,48 @@
+{
+    "app": {
+        "name": "librarios",
+        "environment": "localhost",
+        "debug": true,
+        "defaultLanguage": "en-US"
+    },
+    "server": {
+        "host": "127.0.0.1",
+        "domain": "",
+        "port": 8080,
+        "writeTimeout": 10,
+        "readTimeout": 10,
+        "readHeaderTimeout": 10,
+        "idleTimeout": 20,
+        "websocketCloseTimeout": 10,
+        "maxUploadSize": 10.0,
+        "proxy": {
+            "protocol": "http",
+            "host": "",
+            "port": 80,
+            "base": ""
+        }
+    },
+    "database": {
+        "connection": "postgres",
+        "host": "localhost",
+        "port": 25432,
+        "name": "librarios",
+        "username": "librarios",
+        "password": "passw0rd",
+        "options": "sslmode=disable application_name=librarios",
+        "maxOpenConnections": 20,
+        "maxIdleConnections": 20,
+        "maxLifetime": 300,
+        "defaultReadQueryTimeout": 20000,
+        "defaultWriteQueryTimeout": 40000,
+        "config": {
+            "skipDefaultTransaction": false,
+            "dryRun": false,
+            "prepareStmt": true,
+            "disableNestedTransaction": false,
+            "allowGlobalUpdate": false,
+            "disableAutomaticPing": false,
+            "disableForeignKeyConstraintWhenMigrating": false
+        }
+    }
+}
