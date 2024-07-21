@@ -44,7 +44,7 @@ func startCLI(opts CLIOptions) {
 }
 
 func startTUI() {
-	p := tea.NewProgram(yes24.InitialModel())
+	p := tea.NewProgram(yes24.InitialModel(), tea.WithAltScreen())
 	if _, err := p.Run(); err != nil {
 		logger.Error("failed to start", err)
 	}
