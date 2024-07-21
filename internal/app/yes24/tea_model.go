@@ -2,8 +2,10 @@ package yes24
 
 import (
 	"fmt"
+	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/librarios/librarios-go/internal/pkg/model"
 )
 
@@ -12,20 +14,32 @@ const statusFetching = 1
 const statusSelectingFilename = 2
 const statusDownloading = 3
 
+var docStyle = lipgloss.NewStyle().Margin(1, 2)
+
+type FilenameItem struct {
+	filename string
+}
+
+func (i FilenameItem) Title() string {
+	return i.filename
+}
+func (i FilenameItem) Description() string {
+	return ""
+}
+func (i FilenameItem) FilterValue() string {
+	return i.filename
+}
+
 type Model struct {
-	idInput textinput.Model
+	idInput      textinput.Model
+	filenameList list.Model
 
 	bookInfo *model.BookInfo
 	basename string
 	goodsID  string
 
-	totalPages      int
-	downloadedPages int
-
-	candidates []string
-	cursor     int
-	status     int
-	err        error
+	status int
+	err    error
 }
 
 func (m Model) Init() tea.Cmd {
@@ -34,6 +48,11 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+
+	// window resize
+	case tea.WindowSizeMsg:
+		h, v := docStyle.GetFrameSize()
+		m.filenameList.SetSize(msg.Width-h, msg.Height-v)
 
 	// key pressed
 	case tea.KeyMsg:
@@ -48,53 +67,46 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, GetBookInfoCmd(m.goodsID)
 			}
 			if m.status == statusSelectingFilename {
-				m.basename = m.candidates[m.cursor]
+				m.basename = m.filenameList.SelectedItem().FilterValue()
 				m.status = statusDownloading
 				return m, WriteBookInfoCmd(m.bookInfo, m.basename)
-			}
-
-		case "up":
-			if m.status == statusSelectingFilename {
-				if m.cursor > 0 {
-					m.cursor--
-				}
-			}
-
-		case "down":
-			if m.status == statusSelectingFilename {
-				if m.cursor < len(m.candidates)-1 {
-					m.cursor++
-				}
 			}
 		}
 
 	// fetched bookInfo
 	case GetBookInfoMsg:
 		m.bookInfo = msg.Info
-		m.candidates = append(m.candidates,
-			CreateFilename(msg.Info, false),
-			CreateFilename(msg.Info, true),
-		)
+		m.filenameList.SetItems([]list.Item{
+			FilenameItem{filename: CreateFilename(msg.Info, false)},
+			FilenameItem{filename: CreateFilename(msg.Info, true)},
+		})
 		m.status = statusSelectingFilename
 		return m, nil
 
-	// wrote bookInfo
+		// wrote bookInfo
 	case WriteBookInfoMsg:
 		return m, DownloadPreviewCmd(m.goodsID, m.basename)
 
-	// download finished
+		// download finished
 	case DownloadFinishedMsg:
 		return m, tea.Quit
 
-	// on error
+		// on error
 	case ErrMsg:
 		m.err = msg
 		return m, tea.Quit
 	}
 
 	var cmd tea.Cmd
-	m.idInput, cmd = m.idInput.Update(msg)
-	return m, cmd
+	if m.status == statusInput {
+		m.idInput, cmd = m.idInput.Update(msg)
+		return m, cmd
+	}
+	if m.status == statusSelectingFilename {
+		m.filenameList, cmd = m.filenameList.Update(msg)
+		return m, cmd
+	}
+	return m, nil
 }
 
 func (m Model) View() string {
@@ -112,16 +124,7 @@ func (m Model) View() string {
 		return fmt.Sprintf("Fetching %s ...", m.goodsID)
 
 	case statusSelectingFilename:
-		lines := "Select filename:\n"
-		for i, candidate := range m.candidates {
-			cursor := " "
-			if m.cursor == i {
-				cursor = ">"
-			}
-			lines += fmt.Sprintf("%s %s\n", cursor, candidate)
-		}
-		lines += "\n"
-		return lines
+		return docStyle.Render(m.filenameList.View())
 
 	case statusDownloading:
 		return "Downloading..."
@@ -135,8 +138,16 @@ func InitialModel() Model {
 	ti.Focus()
 	ti.Width = 100
 
+	l := list.New([]list.Item{}, list.NewDefaultDelegate(), 0, 0)
+	d := list.NewDefaultDelegate()
+	d.SetSpacing(0)
+	d.ShowDescription = false
+	l.SetDelegate(d)
+	l.Title = "Select filename to create:"
+
 	return Model{
-		idInput: ti,
-		status:  statusInput,
+		idInput:      ti,
+		filenameList: l,
+		status:       statusInput,
 	}
 }
