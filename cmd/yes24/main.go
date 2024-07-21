@@ -33,7 +33,10 @@ func startCLI(opts CLIOptions) {
 	}
 
 	if opts.preview {
-		if err := yes24.DownloadPreviewImages(opts.id, basename); err != nil {
+		listener := func(filename string, total, downloaded int) {
+			logger.Info("downloaded", "filename", filename)
+		}
+		if err := yes24.DownloadPreviewImages(opts.id, basename, listener); err != nil {
 			logger.Error("failed to download preview images", "error", err.Error())
 			os.Exit(1)
 		}

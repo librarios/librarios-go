@@ -46,7 +46,7 @@ func extractPreviewImageUrls(html string) ([]string, error) {
 	re := regexp.MustCompile(`(?m)var input = ({(\n|.)*?});`)
 	matches := re.FindStringSubmatch(html)
 	if len(matches) == 0 {
-		return nil, errors.New("page preview info not found in html")
+		return nil, errors.New("no preview for this book")
 	}
 
 	// parse preview definition JSON
@@ -68,7 +68,9 @@ func extractPreviewImageUrls(html string) ([]string, error) {
 	return urls, nil
 }
 
-func DownloadPreviewImages(id string, dir string) error {
+type DownloadPreviewImageListener func(filename string, total, downloaded int)
+
+func DownloadPreviewImages(id string, dir string, listener DownloadPreviewImageListener) error {
 	html, err := getPreviewHtml(id)
 	if err != nil {
 		return err
@@ -94,7 +96,9 @@ func DownloadPreviewImages(id string, dir string) error {
 		if err = net.Download(url, outputFilename); err != nil {
 			return fmt.Errorf("failed to download %s : %+v", url, err)
 		} else {
-			logger.Info("downloaded", "filename", outputFilename)
+			if listener != nil {
+				listener(outputFilename, count, i+1)
+			}
 		}
 	}
 

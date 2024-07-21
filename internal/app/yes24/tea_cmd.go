@@ -41,14 +41,15 @@ func WriteBookInfoCmd(info *model.BookInfo, basename string) tea.Cmd {
 	}
 }
 
-type DownloadPreviewMsg struct{}
+type DownloadFinishedMsg struct{}
 
 func DownloadPreviewCmd(id string, basename string) tea.Cmd {
 	return func() tea.Msg {
-		if err := DownloadPreviewImages(id, basename); err != nil {
+		listener := func(filename string, total, downloaded int) {}
+		if err := DownloadPreviewImages(id, basename, listener); err != nil {
 			return ErrMsg{err}
 		} else {
-			return DownloadPreviewMsg{}
+			return DownloadFinishedMsg{}
 		}
 	}
 }

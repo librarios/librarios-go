@@ -19,6 +19,9 @@ type Model struct {
 	basename string
 	goodsID  string
 
+	totalPages      int
+	downloadedPages int
+
 	candidates []string
 	cursor     int
 	status     int
@@ -79,8 +82,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case WriteBookInfoMsg:
 		return m, DownloadPreviewCmd(m.goodsID, m.basename)
 
-	// downloaded preview
-	case DownloadPreviewMsg:
+	// download finished
+	case DownloadFinishedMsg:
 		return m, tea.Quit
 
 	// on error
