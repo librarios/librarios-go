@@ -1,7 +1,6 @@
 package dto
 
 import (
-	"gorm.io/datatypes"
 	"time"
 )
 
@@ -20,10 +19,10 @@ type Book struct {
 	Publisher     string
 	Language      string
 	DatePublished time.Time
-	Edition       *string
+	Edition       string
 	Pages         uint16
 	Dimensions    *Dimension
-	Overview      *string
+	Overview      string
 	MSRP          float64
 	Authors       []Author
 }
@@ -42,11 +41,11 @@ type AddBook struct {
 	DeweyDecimal  string
 	Publisher     string
 	Language      string
-	DatePublished datatypes.Date
-	Edition       *string
+	DatePublished time.Time
+	Edition       string
 	Pages         uint16
 	Dimensions    *Dimension
-	Overview      *string
+	Overview      string
 	MSRP          float64
 }
 

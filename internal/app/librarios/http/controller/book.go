@@ -28,34 +28,50 @@ func (c *BookController) Init(server *goyave.Server) {
 
 func (c *BookController) RegisterRoutes(router *goyave.Router) {
 	subRouter := router.Subrouter("/books")
+	subRouter.Post("/", c.AddBook)
 	subRouter.Get("/{id}", c.GetByID)
 }
 
 func (c *BookController) GetByID(resp *goyave.Response, req *goyave.Request) {
-	paramId := req.RouteParams["id"]
-	switch len(paramId) {
+	id := req.RouteParams["id"]
+	var book *dto.Book
+	var err error
+
+	switch len(id) {
 	case 10:
-		book, err := c.BookService.GetByISBN10(req.Context(), paramId)
-		if resp.WriteDBError(err) {
-			return
-		}
-		resp.JSON(http.StatusOK, book)
+		isbn10 := id
+		book, err = c.BookService.GetByISBN10(req.Context(), isbn10)
 	case 13:
-		book, err := c.BookService.GetByISBN13(req.Context(), paramId)
-		if resp.WriteDBError(err) {
-			return
-		}
-		resp.JSON(http.StatusOK, book)
+		isbn13 := id
+		book, err = c.BookService.GetByISBN13(req.Context(), isbn13)
 	default:
-		id, err := strconv.ParseUint(paramId, 10, 64)
+		id, err := strconv.ParseUint(id, 10, 64)
 		if err != nil {
 			resp.Status(http.StatusNotFound)
 			return
 		}
-		book, err := c.BookService.GetByID(req.Context(), id)
-		if resp.WriteDBError(err) {
-			return
-		}
+		book, err = c.BookService.GetByID(req.Context(), id)
+	}
+
+	// 에러 타입 확인
+	if resp.WriteDBError(err) {
+		return
+	}
+
+	if book == nil {
+		resp.JSON(http.StatusNotFound, nil)
+	} else {
 		resp.JSON(http.StatusOK, book)
 	}
+}
+
+func (c *BookController) AddBook(resp *goyave.Response, req *goyave.Request) {
+	addBook := &dto.AddBook{}
+	book, err := c.BookService.Add(req.Context(), addBook)
+	if err != nil {
+		// TODO: 에러 타입 확인. 예: 409 Conflict
+		resp.Status(http.StatusInternalServerError)
+		return
+	}
+	resp.JSON(http.StatusCreated, book)
 }
