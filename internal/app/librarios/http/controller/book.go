@@ -5,6 +5,8 @@ import (
 	"github.com/librarios/librarios-go/internal/app/librarios/dto"
 	"github.com/librarios/librarios-go/internal/app/librarios/service"
 	"goyave.dev/goyave/v5"
+	"goyave.dev/goyave/v5/util/typeutil"
+	"log/slog"
 	"net/http"
 	"strconv"
 )
@@ -21,6 +23,10 @@ type BookController struct {
 	BookService BookService
 }
 
+func NewBookController() *BookController {
+	return &BookController{}
+}
+
 func (c *BookController) Init(server *goyave.Server) {
 	c.Component.Init(server)
 	c.BookService = server.Service(service.Book).(BookService)
@@ -28,11 +34,11 @@ func (c *BookController) Init(server *goyave.Server) {
 
 func (c *BookController) RegisterRoutes(router *goyave.Router) {
 	subRouter := router.Subrouter("/books")
-	subRouter.Post("/", c.AddBook)
-	subRouter.Get("/{id}", c.GetByID)
+	subRouter.Post("/", c.Create)
+	subRouter.Get("/{id}", c.Show)
 }
 
-func (c *BookController) GetByID(resp *goyave.Response, req *goyave.Request) {
+func (c *BookController) Show(resp *goyave.Response, req *goyave.Request) {
 	id := req.RouteParams["id"]
 	var book *dto.Book
 	var err error
@@ -65,8 +71,9 @@ func (c *BookController) GetByID(resp *goyave.Response, req *goyave.Request) {
 	}
 }
 
-func (c *BookController) AddBook(resp *goyave.Response, req *goyave.Request) {
-	addBook := &dto.AddBook{}
+func (c *BookController) Create(resp *goyave.Response, req *goyave.Request) {
+	slog.Info("Create", "data", req.Data)
+	addBook := typeutil.MustConvert[*dto.AddBook](req.Data)
 	book, err := c.BookService.Add(req.Context(), addBook)
 	if err != nil {
 		// TODO: 에러 타입 확인. 예: 409 Conflict
