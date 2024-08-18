@@ -2,17 +2,18 @@ package controller
 
 import (
 	"context"
+	"errors"
 	"github.com/librarios/librarios-go/internal/app/librarios/dto"
 	"github.com/librarios/librarios-go/internal/app/librarios/service"
+	"gorm.io/gorm"
 	"goyave.dev/goyave/v5"
 	"goyave.dev/goyave/v5/util/typeutil"
-	"log/slog"
 	"net/http"
 	"strconv"
 )
 
 type BookService interface {
-	Add(ctx context.Context, addBook *dto.AddBook) (*dto.Book, error)
+	Create(ctx context.Context, addBook *dto.AddBook) (*dto.Book, error)
 	GetByID(c context.Context, id uint64) (*dto.Book, error)
 	GetByISBN10(c context.Context, isbn10 string) (*dto.Book, error)
 	GetByISBN13(c context.Context, isbn13 string) (*dto.Book, error)
@@ -72,12 +73,14 @@ func (c *BookController) Show(resp *goyave.Response, req *goyave.Request) {
 }
 
 func (c *BookController) Create(resp *goyave.Response, req *goyave.Request) {
-	slog.Info("Create", "data", req.Data)
 	addBook := typeutil.MustConvert[*dto.AddBook](req.Data)
-	book, err := c.BookService.Add(req.Context(), addBook)
+	book, err := c.BookService.Create(req.Context(), addBook)
 	if err != nil {
-		// TODO: 에러 타입 확인. 예: 409 Conflict
-		resp.Status(http.StatusInternalServerError)
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			resp.Status(http.StatusConflict)
+		} else {
+			resp.Error(err)
+		}
 		return
 	}
 	resp.JSON(http.StatusCreated, book)

@@ -6,6 +6,7 @@ import (
 	"github.com/librarios/librarios-go/internal/app/librarios/dto"
 	"github.com/librarios/librarios-go/internal/app/librarios/service"
 	"goyave.dev/goyave/v5/slog"
+	"goyave.dev/goyave/v5/util/errors"
 	"goyave.dev/goyave/v5/util/session"
 	"goyave.dev/goyave/v5/util/typeutil"
 )
@@ -47,10 +48,10 @@ func NewService(
 	}
 }
 
-func (s *Service) Add(ctx context.Context, addBook *dto.AddBook) (*dto.Book, error) {
+func (s *Service) Create(ctx context.Context, addBook *dto.AddBook) (*dto.Book, error) {
 	book := typeutil.Copy(&model.Book{}, addBook)
 	if added, err := s.Repo.Create(ctx, book); err != nil {
-		return nil, err
+		return nil, errors.New(err)
 	} else {
 		return typeutil.Copy(&dto.Book{}, added), nil
 	}

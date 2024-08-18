@@ -8,6 +8,7 @@ import (
 	"github.com/librarios/librarios-go/internal/app/librarios/dto"
 	"github.com/librarios/librarios-go/internal/app/librarios/service"
 	"github.com/samber/lo"
+	"gorm.io/gorm"
 	"goyave.dev/goyave/v5/util/testutil"
 	"net/http"
 	"net/http/httptest"
@@ -51,14 +52,14 @@ func (s *MockBookService) GetByID(_ context.Context, id uint64) (*dto.Book, erro
 	return book, nil
 }
 
-func (s *MockBookService) Add(_ context.Context, addBook *dto.AddBook) (*dto.Book, error) {
+func (s *MockBookService) Create(_ context.Context, addBook *dto.AddBook) (*dto.Book, error) {
 	if addBook == nil {
 		return nil, errors.New("cannot add nil")
 	}
 	if _, exists := lo.Find(s.books, func(book *dto.Book) bool {
 		return book.ISBN10 == addBook.ISBN10 || book.ISBN13 == addBook.ISBN13
 	}); exists {
-		return nil, errors.New("book already exists")
+		return nil, gorm.ErrDuplicatedKey
 	}
 
 	s.maxID = s.maxID + 1
@@ -123,18 +124,22 @@ func TestBookController_Show(t *testing.T) {
 
 func TestBookController_Create(t *testing.T) {
 	server := setupTestServer(t)
-	f := func(addBook *dto.AddBook, wantedBook *dto.Book, wantedCode int) {
+	f := func(title string, addBook *dto.AddBook, wantedBook *dto.Book, wantedCode int) {
 		req := httptest.NewRequest(http.MethodPost, "/books", testutil.ToJSON(addBook))
 		req.Header.Set("Content-Type", "application/json")
 		res := server.TestRequest(req)
 		defer res.Body.Close()
 
 		if diff := cmp.Diff(wantedCode, res.StatusCode); diff != "" {
-			t.Errorf("POST /books : -want, +got:\n%s", diff)
+			t.Errorf("%s: POST /books : -want, +got:\n%s", title, diff)
+			return
+		}
+		if wantedCode >= 400 {
+			return
 		}
 		book, _ := testutil.ReadJSONBody[*dto.Book](res.Body)
 		if diff := cmp.Diff(wantedBook, book, cmpopts.IgnoreFields(dto.Book{}, "ID")); diff != "" {
-			t.Errorf("POST /books : -want, +got:\n%s", diff)
+			t.Errorf("%s: POST /books : -want, +got:\n%s", title, diff)
 		}
 	}
 
@@ -170,5 +175,6 @@ func TestBookController_Create(t *testing.T) {
 		MSRP:          newBook.MSRP,
 	}
 
-	f(newBook, wantedBook, http.StatusCreated)
+	f("created", newBook, wantedBook, http.StatusCreated)
+	f("conflict", newBook, nil, http.StatusConflict)
 }
