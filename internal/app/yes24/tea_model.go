@@ -2,6 +2,7 @@ package yes24
 
 import (
 	"fmt"
+
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -9,10 +10,12 @@ import (
 	"github.com/librarios/librarios-go/internal/pkg/model"
 )
 
-const statusInput = 0
-const statusFetching = 1
-const statusSelectingFilename = 2
-const statusDownloading = 3
+const (
+	statusInput             = 0
+	statusFetching          = 1
+	statusSelectingFilename = 2
+	statusDownloading       = 3
+)
 
 var docStyle = lipgloss.NewStyle().Margin(1, 2)
 
@@ -23,9 +26,11 @@ type FilenameItem struct {
 func (i FilenameItem) Title() string {
 	return i.filename
 }
+
 func (i FilenameItem) Description() string {
 	return ""
 }
+
 func (i FilenameItem) FilterValue() string {
 	return i.filename
 }

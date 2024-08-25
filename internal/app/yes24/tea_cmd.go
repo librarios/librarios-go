@@ -2,6 +2,7 @@ package yes24
 
 import (
 	"fmt"
+
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/librarios/librarios-go/internal/pkg/model"
 )

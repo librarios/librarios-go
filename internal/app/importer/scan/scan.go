@@ -3,13 +3,14 @@ package scan
 import (
 	"bufio"
 	"context"
-	"github.com/librarios/librarios-go/internal/pkg/xfile"
 	"log/slog"
 	"os"
 	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/librarios/librarios-go/internal/pkg/xfile"
 )
 
 type Book struct {
@@ -45,12 +46,14 @@ func (sb *ScanInfo) ensureBuyCreated() *Buy {
 	}
 	return sb.Buy
 }
+
 func (sb *ScanInfo) ensureOriginBookCreated() *Book {
 	if sb.OriginBook == nil {
 		sb.OriginBook = &Book{}
 	}
 	return sb.OriginBook
 }
+
 func (sb *ScanInfo) ensureScanCreated() *Scan {
 	if sb.Scan == nil {
 		sb.Scan = &Scan{}

@@ -3,10 +3,11 @@ package main
 import (
 	"flag"
 	"fmt"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/librarios/librarios-go/internal/app/yes24"
 	"log/slog"
 	"os"
+
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/librarios/librarios-go/internal/app/yes24"
 )
 
 var logger *slog.Logger
@@ -46,7 +47,7 @@ func startCLI(opts CLIOptions) {
 func startTUI() {
 	p := tea.NewProgram(yes24.InitialModel(), tea.WithAltScreen())
 	if _, err := p.Run(); err != nil {
-		logger.Error("failed to start", err)
+		logger.Error("failed to start TUI", "error", err)
 	}
 }
 

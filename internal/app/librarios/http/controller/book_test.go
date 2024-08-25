@@ -3,6 +3,10 @@ package controller
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/librarios/librarios-go/internal/app/librarios/dto"
@@ -10,9 +14,6 @@ import (
 	"github.com/samber/lo"
 	"gorm.io/gorm"
 	"goyave.dev/goyave/v5/util/testutil"
-	"net/http"
-	"net/http/httptest"
-	"testing"
 )
 
 type MockBookService struct {

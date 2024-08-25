@@ -1,9 +1,10 @@
 package scan
 
 import (
-	"github.com/google/go-cmp/cmp"
 	"strings"
 	"testing"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func joinLines(lines []string) string {

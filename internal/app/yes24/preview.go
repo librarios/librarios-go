@@ -4,11 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/librarios/librarios-go/internal/pkg/net"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/librarios/librarios-go/internal/pkg/net"
 )
 
 func getPreviewHtml(id string) (string, error) {
@@ -81,7 +82,7 @@ func DownloadPreviewImages(id string, dir string, listener DownloadPreviewImageL
 		return err
 	}
 
-	if err = os.MkdirAll(dir, 0777); err != nil {
+	if err = os.MkdirAll(dir, 0o777); err != nil {
 		return err
 	}
 

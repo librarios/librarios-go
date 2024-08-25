@@ -2,13 +2,14 @@ package repository
 
 import (
 	"context"
+	"testing"
+
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/librarios/librarios-go/internal/app/librarios/database/model"
 	"github.com/librarios/librarios-go/internal/pkg/xtime"
 	"gorm.io/datatypes"
 	"gorm.io/gorm"
-	"testing"
 )
 
 func newBook1() *model.Book {

@@ -2,15 +2,16 @@ package cmd
 
 import (
 	"context"
-	"github.com/librarios/librarios-go/internal/app/importer/scan"
-	"github.com/spf13/cobra"
 	"log/slog"
 	"os"
+
+	"github.com/librarios/librarios-go/internal/app/importer/scan"
+	"github.com/spf13/cobra"
 )
 
 func newScanCmd() *cobra.Command {
 	var output string
-	var scanCmd = &cobra.Command{
+	scanCmd := &cobra.Command{
 		Use:   "scan [directory to scan]",
 		Short: "Scan directories to read book information",
 		Args:  cobra.MinimumNArgs(1),

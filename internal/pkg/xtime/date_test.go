@@ -1,9 +1,10 @@
 package xtime
 
 import (
-	"github.com/google/go-cmp/cmp"
 	"testing"
 	"time"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestNewDate(t *testing.T) {

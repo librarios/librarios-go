@@ -45,5 +45,4 @@ type AddBook struct {
 	MSRP          float64    `json:"MSRP,omitempty"`
 }
 
-type UpdateBook struct {
-}
+type UpdateBook struct{}

@@ -21,7 +21,6 @@ func TestExtractPreviewImageFilenames(t *testing.T) {
 		"https://image.yes24.com/YES24ViewerDatas/Z1220_LT/A12197/B121962/121961003_L/kt2vqir9uqvbc9ra02.jpg",
 	}
 	urls, err := extractPreviewImageUrls(html)
-
 	if err != nil {
 		t.Errorf("failed to extract filenames: %+v", err)
 	}

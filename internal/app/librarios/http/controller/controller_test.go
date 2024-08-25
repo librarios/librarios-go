@@ -1,13 +1,14 @@
 package controller
 
 import (
+	"io"
+	"testing"
+
 	"goyave.dev/goyave/v5"
 	_ "goyave.dev/goyave/v5/database/dialect/sqlite"
 	"goyave.dev/goyave/v5/middleware/parse"
 	"goyave.dev/goyave/v5/slog"
 	"goyave.dev/goyave/v5/util/testutil"
-	"io"
-	"testing"
 )
 
 func setupTestServer(t *testing.T) *testutil.TestServer {

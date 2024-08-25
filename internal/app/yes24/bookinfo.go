@@ -45,5 +45,5 @@ func WriteBookInfo(info *model.BookInfo, filename string) error {
 		"scanPages=",
 		fmt.Sprintf("price=%s", info.Price),
 	}
-	return os.WriteFile(filename, []byte(strings.Join(lines, "\n")), 0777)
+	return os.WriteFile(filename, []byte(strings.Join(lines, "\n")), 0o777)
 }

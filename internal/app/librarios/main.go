@@ -3,11 +3,12 @@ package librarios
 import (
 	"embed"
 	"fmt"
+	"os"
+
 	"github.com/librarios/librarios-go/internal/app/librarios/database/repository"
 	"github.com/librarios/librarios-go/internal/app/librarios/service/book"
 	"github.com/librarios/librarios-go/internal/app/librarios/service/user"
 	"goyave.dev/goyave/v5/util/session"
-	"os"
 
 	"github.com/librarios/librarios-go/internal/app/librarios/http/route"
 

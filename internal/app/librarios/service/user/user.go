@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+
 	"github.com/librarios/librarios-go/internal/app/librarios/database/model"
 	"github.com/librarios/librarios-go/internal/app/librarios/service"
 	"goyave.dev/goyave/v5/slog"
