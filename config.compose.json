@@ -25,9 +25,9 @@
     "database": {
         "connection": "postgres",
         "host": "localhost",
-        "port": 25432,
+        "port": 55432,
         "name": "librarios",
-        "username": "librarios",
+        "username": "postgres",
         "password": "passw0rd",
         "options": "sslmode=disable application_name=librarios",
         "maxOpenConnections": 20,
