@@ -168,4 +168,10 @@ tasks:
     cmds:
       - go test -count=1 ./internal/app/librarios/...
 
-
+  # --------------------------------------------------------------------------
+  # docker-compose
+  # --------------------------------------------------------------------------
+  db-restart:
+    dir: ../database
+    cmds:
+      - task restart
