@@ -40,6 +40,16 @@ func (c *BookController) RegisterRoutes(router *goyave.Router) {
 	subRouter.Get("/{id}", c.Show)
 }
 
+// Show
+// @Summary Retrieve a book by ID, ISBN10, or ISBN13
+// @Description Get details of a book using its ID, ISBN10, or ISBN13.
+// @Tags books
+// @Accept  json
+// @Produce  json
+// @Param   id   path    string  true  "Book ID or ISBN10 or ISBN13"
+// @Success 200  {object}  dto.Book
+// @Failure 404  {object}  nil
+// @Router /books/{id} [get]
 func (c *BookController) Show(resp *goyave.Response, req *goyave.Request) {
 	id := req.RouteParams["id"]
 	var book *dto.Book
@@ -73,6 +83,17 @@ func (c *BookController) Show(resp *goyave.Response, req *goyave.Request) {
 	}
 }
 
+// Create
+// @Summary Create a new book entry
+// @Description Add a new book to the library system.
+// @Tags books
+// @Accept  json
+// @Produce  json
+// @Param   book  body     dto.AddBook  true  "Book information"
+// @Success 201  {object}  dto.Book
+// @Failure 409  {object}  nil  "Conflict"
+// @Failure 400  {object}  nil  "Bad request"
+// @Router /books [post]
 func (c *BookController) Create(resp *goyave.Response, req *goyave.Request) {
 	addBook := typeutil.MustConvert[*dto.AddBook](req.Data)
 	book, err := c.BookService.Create(req.Context(), addBook)

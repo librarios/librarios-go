@@ -10,11 +10,9 @@ import (
 	"goyave.dev/goyave/v5/middleware/parse"
 )
 
-func Register(server *goyave.Server, router *goyave.Router) {
+func Register(router *goyave.Router) {
 	router.CORS(cors.Default())
 	router.GlobalMiddleware(&parse.Middleware{})
 	router.Controller(&controller.BookController{})
 	router.StatusHandler(&status.ErrorHandler{}, http.StatusInternalServerError)
-
-	// TODO register routes
 }

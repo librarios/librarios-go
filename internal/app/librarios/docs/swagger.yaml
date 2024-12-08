@@ -1,0 +1,137 @@
+definitions:
+  dto.AddBook:
+    properties:
+      ISBN10:
+        type: string
+      ISBN13:
+        type: string
+      MSRP:
+        type: number
+      datePublished:
+        type: string
+      deweyDecimal:
+        type: string
+      dimensions:
+        $ref: '#/definitions/dto.Dimension'
+      edition:
+        type: string
+      language:
+        type: string
+      overview:
+        type: string
+      pages:
+        type: integer
+      publisher:
+        type: string
+      title:
+        type: string
+      titleLong:
+        type: string
+    type: object
+  dto.Author:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  dto.Book:
+    properties:
+      ID:
+        type: integer
+      ISBN10:
+        type: string
+      ISBN13:
+        type: string
+      MSRP:
+        type: number
+      authors:
+        items:
+          $ref: '#/definitions/dto.Author'
+        type: array
+      datePublished:
+        type: string
+      deweyDecimal:
+        type: string
+      dimensions:
+        $ref: '#/definitions/dto.Dimension'
+      edition:
+        type: string
+      language:
+        type: string
+      overview:
+        type: string
+      pages:
+        type: integer
+      publisher:
+        type: string
+      title:
+        type: string
+      titleLong:
+        type: string
+    type: object
+  dto.Dimension:
+    properties:
+      depth:
+        type: string
+      height:
+        type: string
+      width:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: librarios Server
+  title: librarios API
+  version: "1.0"
+paths:
+  /books:
+    post:
+      consumes:
+      - application/json
+      description: Add a new book to the library system.
+      parameters:
+      - description: Book information
+        in: body
+        name: book
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AddBook'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.Book'
+        "400":
+          description: Bad request
+        "409":
+          description: Conflict
+      summary: Create a new book entry
+      tags:
+      - books
+  /books/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get details of a book using its ID, ISBN10, or ISBN13.
+      parameters:
+      - description: Book ID or ISBN10 or ISBN13
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Book'
+        "404":
+          description: Not Found
+      summary: Retrieve a book by ID, ISBN10, or ISBN13
+      tags:
+      - books
+swagger: "2.0"

@@ -9,6 +9,34 @@ tasks:
       - gofumpt -l -w .
 
   # --------------------------------------------------------------------------
+  # tools
+  # --------------------------------------------------------------------------
+
+  install-tools:
+    cmds:
+      - task: install-swag
+
+  install-swag:
+    summary: "swagger 문서 생성을 위한 swag 설치"
+    cmds:
+      - go install github.com/swaggo/swag/cmd/swag@latest
+
+  update-swagger-ui:
+    summary: "swagger-ui 배포용 정적 파일 다운로드"
+    cmds:
+      - mkdir -p {{.TEMP_DIR}} {{.DEST_DIR}}
+      - curl -L {{.SWAGGER_UI_DOWNLOAD_URL}} -o {{.ZIP_FILE}}
+      - unzip {{.ZIP_FILE}} -d {{.TEMP_DIR}}
+      - mv {{.TEMP_DIR}}/swagger-ui-* {{.TEMP_DIR}}/swagger-ui
+      - cp -r {{.TEMP_DIR}}/swagger-ui/dist/* {{.DEST_DIR}}
+      - rm -rf {{.ZIP_FILE}} {{.TEMP_DIR}}
+    vars:
+      SWAGGER_UI_DOWNLOAD_URL: https://github.com/swagger-api/swagger-ui/archive/refs/tags/v5.18.2.zip
+      ZIP_FILE: swagger-ui.zip
+      TEMP_DIR: _temp
+      DEST_DIR: internal/app/librarios/resources/swagger-ui
+
+  # --------------------------------------------------------------------------
   # internal tasks
   # --------------------------------------------------------------------------
   build:
@@ -104,6 +132,10 @@ tasks:
   # --------------------------------------------------------------------------
   # librarios
   # --------------------------------------------------------------------------
+  swag:
+    cmds:
+      - swag init --dir cmd/librarios,internal/app/librarios --output internal/app/librarios/docs
+
   build-librarios:
     cmds:
       - task: build
