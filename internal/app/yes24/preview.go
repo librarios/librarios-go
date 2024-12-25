@@ -39,7 +39,7 @@ type PreviewImage struct {
 	Name     string
 	Width    int16
 	Height   int16
-	FileSize int16
+	FileSize int32
 }
 
 func extractPreviewImageUrls(html string) ([]string, error) {
