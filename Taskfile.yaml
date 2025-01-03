@@ -159,6 +159,8 @@ tasks:
       - go run cmd/librarios/main.go {{.CLI_ARGS}}
 
   run-librarios-compose:
+    aliases:
+      - run-compose
     cmds:
       - go run cmd/librarios/main.go {{.CLI_ARGS}}
     env:

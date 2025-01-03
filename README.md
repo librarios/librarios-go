@@ -22,5 +22,9 @@ $ task run-importer -- scan /mnt/ebooks/scan -o books.ndjson
 ```shell
 $ task build-librarios
 $ task build-librarios-all
-$ task run-librarios
+
+$ task db-restart
+$ task run-compose
 ```
+
+* SwaggerUI: http://localhost:8080/swagger/index.html
