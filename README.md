@@ -14,7 +14,10 @@ $ task run-yes24
 
 ```shell
 # Scan book information files from '/mnt/ebooks/scan' and export to 'books.ndjson'
-$ task run-importer -- scan /mnt/ebooks/scan -o books.ndjson
+$ task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
+
+# Use LOG_LEVEL to change logLevel
+$ LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 ```
 
 ### librarios server
