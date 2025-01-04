@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	mapset "github.com/deckarep/golang-set/v2"
 	"github.com/librarios/librarios-go/internal/pkg/xfile"
 )
 
@@ -179,17 +180,18 @@ func isScanInfoFile(filename string) bool {
 // findScanFiles 은 주어진 디렉토리에 있는 pdf, zip 형식의 북스캔 파일을 찾아서 파일경로를 반환합니다.
 func findScanFiles(dir string, scanInfoFilename string) []string {
 	dirBasename := path.Base(dir)
-	var scanFiles []string
+	scanFileSet := mapset.NewSet[string]()
 
-	candidates := []string{
+	candidateSet := mapset.NewSet[string]()
+	candidateSet.Append(
 		xfile.ReplaceExt(scanInfoFilename, ".zip"),
 		xfile.ReplaceExt(scanInfoFilename, ".pdf"),
 		path.Join(dir, dirBasename+".zip"),
 		path.Join(dir, dirBasename+".pdf"),
-	}
-	for _, candidate := range candidates {
+	)
+	for _, candidate := range candidateSet.ToSlice() {
 		if xfile.Exists(candidate) {
-			scanFiles = append(scanFiles, candidate)
+			scanFileSet.Add(candidate)
 		}
 	}
 
@@ -200,13 +202,13 @@ func findScanFiles(dir string, scanInfoFilename string) []string {
 			if filename != dirBasename && strings.HasPrefix(filename, dirBasename) {
 				ext := strings.ToLower(path.Ext(filename))
 				if ext == ".zip" || ext == ".pdf" {
-					scanFiles = append(scanFiles, filename)
+					scanFileSet.Add(path.Join(dir, filename))
 				}
 			}
 		}
 	}
 
-	return scanFiles
+	return scanFileSet.ToSlice()
 }
 
 // ProcessDir scans directory to find scan information files.

@@ -6,6 +6,7 @@ require (
 	github.com/charmbracelet/bubbles v0.20.0
 	github.com/charmbracelet/bubbletea v1.2.4
 	github.com/charmbracelet/lipgloss v1.0.0
+	github.com/deckarep/golang-set/v2 v2.7.0
 	github.com/swaggo/swag v1.16.4
 	gorm.io/datatypes v1.2.5
 	gorm.io/gorm v1.25.12
