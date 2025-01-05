@@ -1,7 +1,7 @@
 package scan
 
 import (
-	"encoding/json"
+	"github.com/librarios/librarios-go/internal/pkg/xio"
 	"io"
 	"os"
 )
@@ -20,13 +20,12 @@ func PrintScanInfoList(scanInfoList []*ScanInfo) error {
 
 func writeScanInfoList(writer io.Writer, scanInfoList []*ScanInfo) error {
 	for _, scanInfo := range scanInfoList {
-		if bytes, err := json.Marshal(scanInfo); err != nil {
+		if data, err := xio.MarshalJSON(scanInfo, false); err != nil {
 			return err
 		} else {
-			if _, err = writer.Write(bytes); err != nil {
+			if _, err = writer.Write(data); err != nil {
 				return err
 			}
-			_, _ = writer.Write([]byte("\n"))
 		}
 	}
 	return nil
