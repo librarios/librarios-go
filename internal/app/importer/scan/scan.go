@@ -211,7 +211,7 @@ func findScanFiles(dir string, scanInfoFilename string) []string {
 	return scanFileSet.ToSlice()
 }
 
-// ProcessDir scans directory to find scan information files.
+// ProcessDir 함수는 주어진 디렉토리와 하위 디렉토리에서 스캔 정보 파일들을 찾아 반환합니다.
 func ProcessDir(ctx context.Context, dir string) ([]*ScanInfo, error) {
 	valueCtx := ctx
 
@@ -232,7 +232,7 @@ func ProcessDir(ctx context.Context, dir string) ([]*ScanInfo, error) {
 	for _, entry := range entries {
 		filename := path.Join(dir, entry.Name())
 
-		// recursive scan sub directories
+		// 서브 디렉토리 검색
 		if entry.IsDir() {
 			list, err := ProcessDir(valueCtx, filename)
 			if err != nil {
@@ -242,19 +242,19 @@ func ProcessDir(ctx context.Context, dir string) ([]*ScanInfo, error) {
 			continue
 		}
 
-		// check if scanInfo file
+		// 스캔 정보 파일이 아닌 경우 스킵
 		if !isScanInfoFile(filename) {
 			continue
 		}
 
-		// read scan info
+		// 스캔 정보 파일 확인
 		slog.Debug("reading scan info", "filename", filename)
 		scanInfo, err := readScanInfoFromFile(valueCtx, filename)
 		if err != nil {
 			return nil, err
 		}
 
-		// scan filename
+		// 현재 디렉토리에서 스캔 정보 파일과 매칭되는 파일들을 찾아서 스캔 정보에 추가
 		if scanFiles := findScanFiles(dir, filename); len(scanFiles) > 0 {
 			var relPaths []string
 			for _, scanFile := range scanFiles {
