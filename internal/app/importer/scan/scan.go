@@ -5,7 +5,6 @@ import (
 	"context"
 	"log/slog"
 	"os"
-	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -172,22 +171,22 @@ func readScanInfo(ctx context.Context, scanner *bufio.Scanner) (*ScanInfo, error
 
 // isScanInfoFile 은 주어진 파일이 스캔 정보를 담고 있는 텍스트 파일인지 확인합니다.
 func isScanInfoFile(filename string) bool {
-	base := path.Base(filename)
-	ext := path.Ext(base)
+	base := filepath.Base(filename)
+	ext := filepath.Ext(base)
 	return strings.ToLower(ext) == ".txt" && base != ext
 }
 
 // findScanFiles 은 주어진 디렉토리에 있는 pdf, zip 형식의 북스캔 파일을 찾아서 파일경로를 반환합니다.
 func findScanFiles(dir string, scanInfoFilename string) []string {
-	dirBasename := path.Base(dir)
+	dirBasename := filepath.Base(dir)
 	scanFileSet := mapset.NewSet[string]()
 
 	candidateSet := mapset.NewSet[string]()
 	candidateSet.Append(
 		xfile.ReplaceExt(scanInfoFilename, ".zip"),
 		xfile.ReplaceExt(scanInfoFilename, ".pdf"),
-		path.Join(dir, dirBasename+".zip"),
-		path.Join(dir, dirBasename+".pdf"),
+		filepath.Join(dir, dirBasename+".zip"),
+		filepath.Join(dir, dirBasename+".pdf"),
 	)
 	for _, candidate := range candidateSet.ToSlice() {
 		if xfile.Exists(candidate) {
@@ -200,9 +199,9 @@ func findScanFiles(dir string, scanInfoFilename string) []string {
 		for _, entry := range entries {
 			filename := entry.Name()
 			if filename != dirBasename && strings.HasPrefix(filename, dirBasename) {
-				ext := strings.ToLower(path.Ext(filename))
+				ext := strings.ToLower(filepath.Ext(filename))
 				if ext == ".zip" || ext == ".pdf" {
-					scanFileSet.Add(path.Join(dir, filename))
+					scanFileSet.Add(filepath.Join(dir, filename))
 				}
 			}
 		}
@@ -230,7 +229,7 @@ func ProcessDir(ctx context.Context, dir string) ([]*ScanInfo, error) {
 
 	var scanInfoList []*ScanInfo
 	for _, entry := range entries {
-		filename := path.Join(dir, entry.Name())
+		filename := filepath.Join(dir, entry.Name())
 
 		// 서브 디렉토리 검색
 		if entry.IsDir() {

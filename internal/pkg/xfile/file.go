@@ -2,12 +2,12 @@ package xfile
 
 import (
 	"os"
-	"path"
+	"path/filepath"
 )
 
 // GetFilenameWithoutExt 는 주어진 파일명에서 확장자를 제거합니다.
 func GetFilenameWithoutExt(filename string) string {
-	ext := path.Ext(filename)
+	ext := filepath.Ext(filename)
 	return filename[:len(filename)-len(ext)]
 }
 
