@@ -263,6 +263,10 @@ func ProcessDir(ctx context.Context, dir string) ([]*ScanInfo, error) {
 					relPaths = append(relPaths, relPath)
 				}
 			}
+			if len(relPaths) > 1 {
+				slog.Info("multiple files", "files", relPaths)
+			}
+
 			scanInfo.setScanFiles(relPaths)
 		} else {
 			slog.Warn("cannot find scan files", "filename", filename)
