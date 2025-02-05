@@ -46,3 +46,9 @@ type AddBook struct {
 }
 
 type UpdateBook struct{}
+
+type UpsertResponse struct {
+	Added   int        `json:"added"`
+	Updated int        `json:"updated"`
+	Failed  []*AddBook `json:"failed"`
+}

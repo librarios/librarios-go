@@ -82,6 +82,11 @@ func (s *Service) GetByISBN13(ctx context.Context, isbn13 string) (*dto.Book, er
 	}
 }
 
+func (s *Service) Update(ctx context.Context, bookID uint64, addBook *dto.AddBook) (*dto.Book, error) {
+	// TODO
+	return nil, nil
+}
+
 func (s *Service) Name() string {
 	return service.Book
 }
