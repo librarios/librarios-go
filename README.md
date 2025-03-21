@@ -25,9 +25,16 @@ $ LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 ```shell
 $ task build-librarios
 $ task build-librarios-all
+$ task build-librarios-docker
 
 $ task db-restart
 $ task run-compose
 ```
 
 * SwaggerUI: http://localhost:8080/swagger/index.html
+
+## Vulnerability Scan
+
+```shell
+$ task security-scan
+```

@@ -2,6 +2,8 @@ version: 3
 
 vars:
   DIST_DIR: ./dist
+  LIBRARIOS_DOCKER_IMAGE_NAME: librarios
+  LIBRARIOS_DOCKER_FILE: build/package/librarios.Dockerfile
 
 tasks:
   format:
@@ -148,6 +150,12 @@ tasks:
         vars:
           APP: librarios
 
+  build-librarios-docker:
+    cmds:
+      - docker build -t {{.LIBRARIOS_DOCKER_IMAGE_NAME}}:$IMAGE_TAG -f {{.LIBRARIOS_DOCKER_FILE}} .
+    env:
+      IMAGE_TAG: latest
+
   build-librarios-all:
     cmds:
       - task: build-windows-amd64
@@ -222,4 +230,6 @@ tasks:
   security-scan:
     summary: "Trivy를 사용한 보안 스캔 수행"
     cmds:
-      - trivy fs --severity HIGH,CRITICAL .
+      - trivy fs --scanners vuln,secret,misconfig 
+          --severity HIGH,CRITICAL 
+          --skip-dirs vendor .
