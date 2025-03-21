@@ -15,11 +15,17 @@ tasks:
   install-tools:
     cmds:
       - task: install-swag
+      - task: install-trivy
 
   install-swag:
     summary: "swagger 문서 생성을 위한 swag 설치"
     cmds:
       - go install github.com/swaggo/swag/cmd/swag@latest
+
+  install-trivy:
+    summary: "보안 스캔을 위한 Trivy 설치"
+    cmds:
+      - brew install trivy
 
   update-swagger-ui:
     summary: "swagger-ui 배포용 정적 파일 다운로드"
@@ -209,3 +215,11 @@ tasks:
     dir: ../database
     cmds:
       - task restart
+
+  # --------------------------------------------------------------------------
+  # security
+  # --------------------------------------------------------------------------
+  security-scan:
+    summary: "Trivy를 사용한 보안 스캔 수행"
+    cmds:
+      - trivy fs --severity HIGH,CRITICAL .
