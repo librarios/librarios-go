@@ -17,8 +17,14 @@ tasks:
 
   install-tools:
     cmds:
+      - task: install-goreleaser
       - task: install-swag
       - task: install-trivy
+
+  install-goreleaser:
+    summary: "GoReleaser 설치"
+    cmds:
+      - brew install goreleaser
 
   install-swag:
     summary: "swagger 문서 생성을 위한 swag 설치"
@@ -46,60 +52,22 @@ tasks:
       DEST_DIR: internal/app/librarios/resources/swagger-ui
 
   # --------------------------------------------------------------------------
-  # internal tasks
+  # build
   # --------------------------------------------------------------------------
   build:
-    internal: true
+    summary: "현재 플랫폼용으로만 스냅샷 빌드"
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}} ./cmd/{{.APP}}
-    env:
-      CGO_ENABLED: 0
-    requires:
-      vars: [APP]
+      - goreleaser build --single-target --snapshot --clean
 
-
-  build-windows-amd64:
-    internal: true
+  build-snapshot-all:
+    summary: "모든 플랫폼용으로 스냅샷 빌드"
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}}-windows-amd64.exe ./cmd/{{.APP}}
-    env:
-      CGO_ENABLED: 0
-      GOOS: windows
-      GOARCH: amd64
-    requires:
-      vars: [APP]
+      - goreleaser build --snapshot --clean
 
-  build-darwin-arm64:
-    internal: true
+  release-snapshot-all:
+    summary: "모든 플랫폼용으로 스냅샷 릴리즈 테스트"
     cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}}-darwin-arm64 ./cmd/{{.APP}}
-    env:
-      CGO_ENABLED: 0
-      GOOS: darwin
-      GOARCH: arm64
-    requires:
-      vars: [APP]
-
-  build-linux-amd64:
-    internal: true
-    cmds:
-      - go build -ldflags "-s -w" -o {{.DIST_DIR}}/{{.APP}}-linux-amd64 ./cmd/{{.APP}}
-    env:
-      CGO_ENABLED: 0
-      GOOS: linux
-      GOARCH: amd64
-    requires:
-      vars: [APP]
-
-  # --------------------------------------------------------------------------
-  # build all
-  # --------------------------------------------------------------------------
-
-  build-all:
-    cmds:
-      - task: build-importer-all
-      - task: build-librarios-all
-      - task: build-yes24-all
+      - goreleaser release --snapshot --clean
 
   # --------------------------------------------------------------------------
   # dependencies
@@ -231,6 +199,6 @@ tasks:
   security-scan:
     summary: "Trivy를 사용한 보안 스캔 수행"
     cmds:
-      - trivy fs --scanners vuln,secret,misconfig 
-          --severity HIGH,CRITICAL 
-          --skip-dirs vendor .
+      - trivy fs --scanners vuln,secret,misconfig
+        --severity HIGH,CRITICAL
+        --skip-dirs vendor .

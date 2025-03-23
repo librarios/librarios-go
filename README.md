@@ -5,8 +5,6 @@
 ### yes24 preview downloader
 
 ```shell
-$ task build-yes24
-$ task build-yes24-all
 $ task run-yes24
 ```
 
@@ -23,18 +21,25 @@ $ LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 ### librarios server
 
 ```shell
-$ task build-librarios
-$ task build-librarios-all
-$ task build-librarios-docker
-
 $ task db-restart
 $ task run-compose
 ```
 
 * SwaggerUI: http://localhost:8080/swagger/index.html
 
+## Release
+
+```shell
+$ task install-goreleaser
+$ task release-snapshot-all
+
+# set release tag
+$ GORELEASER_CURRENT_TAG="1.2.3" goreleaser release --skip validate --skip publish --clean
+```
+
 ## Vulnerability Scan
 
 ```shell
 $ task security-scan
 ```
+
