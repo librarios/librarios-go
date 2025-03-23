@@ -7,7 +7,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/librarios/librarios-go/internal/app/librarios/database/model"
-	"github.com/librarios/librarios-go/internal/pkg/xtime"
+	"github.com/librarios/librarios-go/internal/pkg/timex"
 	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
@@ -21,7 +21,7 @@ func newBook1() *model.Book {
 		DeweyDecimal:  "",
 		Publisher:     "",
 		Language:      "ko-KR",
-		DatePublished: datatypes.Date(xtime.NewDate(2015, 10, 15)),
+		DatePublished: datatypes.Date(timex.NewDate(2015, 10, 15)),
 		Edition:       nil,
 		Pages:         100,
 		Dimensions:    nil,

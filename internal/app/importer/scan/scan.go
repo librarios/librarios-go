@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	mapset "github.com/deckarep/golang-set/v2"
-	"github.com/librarios/librarios-go/internal/pkg/xfile"
+	"github.com/librarios/librarios-go/internal/pkg/filepathx"
 )
 
 type Book struct {
@@ -183,13 +183,13 @@ func findScanFiles(dir string, scanInfoFilename string) []string {
 
 	candidateSet := mapset.NewSet[string]()
 	candidateSet.Append(
-		xfile.ReplaceExt(scanInfoFilename, ".zip"),
-		xfile.ReplaceExt(scanInfoFilename, ".pdf"),
+		filepathx.ReplaceExt(scanInfoFilename, ".zip"),
+		filepathx.ReplaceExt(scanInfoFilename, ".pdf"),
 		filepath.Join(dir, dirBasename+".zip"),
 		filepath.Join(dir, dirBasename+".pdf"),
 	)
 	for _, candidate := range candidateSet.ToSlice() {
-		if xfile.Exists(candidate) {
+		if filepathx.Exists(candidate) {
 			scanFileSet.Add(candidate)
 		}
 	}

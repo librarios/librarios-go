@@ -1,4 +1,4 @@
-package xlog
+package slogx
 
 import (
 	"log/slog"

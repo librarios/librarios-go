@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"fmt"
-	"github.com/librarios/librarios-go/internal/pkg/xlog"
+	"github.com/librarios/librarios-go/internal/pkg/slogx"
 	"log/slog"
 	"os"
 
@@ -20,8 +20,8 @@ func init() {
 }
 
 func Execute() {
-	logLevel := xlog.GetLogLevelFromEnv("LOG_LEVEL")
-	logger := xlog.NewTextLogger(logLevel)
+	logLevel := slogx.GetLogLevelFromEnv("LOG_LEVEL")
+	logger := slogx.NewTextLogger(logLevel)
 	slog.SetDefault(logger)
 
 	if err := rootCmd.Execute(); err != nil {

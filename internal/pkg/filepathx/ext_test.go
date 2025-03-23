@@ -1,4 +1,4 @@
-package xfile
+package filepathx
 
 import (
 	"testing"
