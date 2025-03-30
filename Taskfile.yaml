@@ -104,7 +104,7 @@ tasks:
 
   run-importer-test:
     cmds:
-      - go run cmd/importer/main.go scan ./test/importer/scan -o scan.ndjson
+      - go run cmd/importer/main.go scan ./test/fixtures/importer/scan -o scan.ndjson
 
   # --------------------------------------------------------------------------
   # librarios
