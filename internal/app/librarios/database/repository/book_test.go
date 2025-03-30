@@ -52,12 +52,18 @@ func TestCreate(t *testing.T) {
 }
 
 func TestBook_Delete(t *testing.T) {
-	f := func(repo *Book, bookID uint64, dbError error, wantError bool) {
+	f := func(repo *Book, bookID uint64, expectedError error) {
 		t.Helper()
 
 		err := repo.Delete(context.Background(), bookID)
-		if (err != nil) != wantError {
-			t.Errorf("Book.Delete() error = %v, wantErr %v", err, wantError)
+		if expectedError == nil {
+			if err != nil {
+				t.Errorf("Book.Delete() error = %v, expected = %v", err, expectedError)
+			}
+		} else {
+			if err.Error() != expectedError.Error() {
+				t.Errorf("Book.Delete() error = %v, expected = %v", err, expectedError)
+			}
 		}
 	}
 
@@ -68,9 +74,9 @@ func TestBook_Delete(t *testing.T) {
 	created, _ := repo.Create(context.Background(), newBook1())
 	bookID := created.ID
 
-	// book found and deleted
-	f(repo, bookID, nil, false)
+	// when: book exists and should be deleted successfully
+	f(repo, bookID, nil)
 
-	// book not found
-	f(repo, bookID, gorm.ErrRecordNotFound, true)
+	// when: book doesn't exist and should return ErrRecordNotFound
+	f(repo, bookID, gorm.ErrRecordNotFound)
 }
