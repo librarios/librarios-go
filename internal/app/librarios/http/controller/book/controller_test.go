@@ -12,7 +12,7 @@ import (
 )
 
 func setupTestServer(t *testing.T) *testutil.TestServer {
-	server := testutil.NewTestServer(t, "config.test.json")
+	server := testutil.NewTestServer(t, "configs/librarios/config.test.json")
 	server.Logger = slog.New(slog.NewHandler(true, io.Discard))
 	server.RegisterService(newMockBookService())
 	server.RegisterRoutes(func(_ *goyave.Server, r *goyave.Router) {

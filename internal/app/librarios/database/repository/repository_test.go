@@ -9,7 +9,7 @@ import (
 )
 
 func setupTestServer(t *testing.T) *testutil.TestServer {
-	server := testutil.NewTestServer(t, "config.test.json")
+	server := testutil.NewTestServer(t, "configs/librarios/config.test.json")
 	rollback := server.Transaction(&sql.TxOptions{})
 	t.Cleanup(rollback)
 	return server

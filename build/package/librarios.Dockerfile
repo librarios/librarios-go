@@ -19,7 +19,7 @@ USER librarios
 WORKDIR /app
 
 COPY --from=builder /app/librarios .
-COPY --from=builder /app/configs/config.dist.json ./config.json
+COPY --from=builder /app/configs/librarios/config.dist.json ./config.json
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
