@@ -1,0 +1,39 @@
+version: "3"
+
+tasks:
+  start:
+    cmds:
+      - docker compose up -d
+      - ./wait-postgres-ready.sh $POSTGRES_DB
+    dotenv: [".env"]
+
+  stop:
+    cmds:
+      - docker compose stop
+
+  restart:
+    cmds:
+      - task: stop
+      - task: start
+
+  logs:
+    cmds:
+      - docker compose logs -f
+
+  rm:
+    cmds:
+      - docker compose down --remove-orphans --volumes
+
+  #--------------------------------
+  # database
+  #--------------------------------
+  db-bash:
+    summary: "run shell in postgres container"
+    cmds:
+      - docker compose exec postgres bash
+    dotenv: [".env"]
+
+  db:
+    cmds:
+      - cmd: docker compose exec postgres psql -U $POSTGRES_USER -w $POSTGRES_DB
+    dotenv: [".env"]

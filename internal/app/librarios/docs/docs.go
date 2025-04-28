@@ -15,7 +15,48 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/books": {
+        "/book": {
+            "put": {
+                "description": "Upsert multiple books to the library system.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "book"
+                ],
+                "summary": "Upsert multiple book entries",
+                "parameters": [
+                    {
+                        "description": "List of books to upsert",
+                        "name": "books",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/dto.AddBook"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully processed the upserts",
+                        "schema": {
+                            "$ref": "#/definitions/dto.UpsertResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            },
             "post": {
                 "description": "Add a new book to the library system.",
                 "consumes": [
@@ -25,7 +66,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "books"
+                    "book"
                 ],
                 "summary": "Create a new book entry",
                 "parameters": [
@@ -55,7 +96,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/books/{id}": {
+        "/book/{id}": {
             "get": {
                 "description": "Get details of a book using its ID, ISBN10, or ISBN13.",
                 "consumes": [
@@ -65,7 +106,7 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "books"
+                    "book"
                 ],
                 "summary": "Retrieve a book by ID, ISBN10, or ISBN13",
                 "parameters": [
@@ -86,6 +127,26 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found"
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "description": "Returns OK if the service is healthy",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Health check endpoint",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             }
@@ -211,6 +272,23 @@ const docTemplate = `{
                 },
                 "width": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.UpsertResponse": {
+            "type": "object",
+            "properties": {
+                "added": {
+                    "type": "integer"
+                },
+                "failed": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.AddBook"
+                    }
+                },
+                "updated": {
+                    "type": "integer"
                 }
             }
         }

@@ -7,6 +7,11 @@ vars:
   LIBRARIOS_DOCKER_FILE: build/package/librarios.Dockerfile
 
 tasks:
+  default:
+    silent: true
+    cmds:
+      - task --list-all
+
   format:
     cmds:
       - gofumpt -l -w .
@@ -22,22 +27,22 @@ tasks:
       - task: install-trivy
 
   install-goreleaser:
-    summary: "GoReleaser 설치"
+    desc: "install GoReleaser"
     cmds:
       - brew install goreleaser
 
   install-swag:
-    summary: "swagger 문서 생성을 위한 swag 설치"
+    desc: "install swag to generate swagger docs"
     cmds:
       - go install github.com/swaggo/swag/cmd/swag@latest
 
   install-trivy:
-    summary: "보안 스캔을 위한 Trivy 설치"
+    desc: "install trivy"
     cmds:
       - brew install trivy
 
   update-swagger-ui:
-    summary: "swagger-ui 배포용 정적 파일 다운로드"
+    desc: "install swagger-ui assets"
     cmds:
       - mkdir -p {{.TEMP_DIR}} {{.DEST_DIR}}
       - curl -L {{.SWAGGER_UI_DOWNLOAD_URL}} -o {{.ZIP_FILE}}
@@ -46,7 +51,7 @@ tasks:
       - cp -r {{.TEMP_DIR}}/swagger-ui/dist/* {{.DEST_DIR}}
       - rm -rf {{.ZIP_FILE}} {{.TEMP_DIR}}
     vars:
-      SWAGGER_UI_DOWNLOAD_URL: https://github.com/swagger-api/swagger-ui/archive/refs/tags/v5.18.2.zip
+      SWAGGER_UI_DOWNLOAD_URL: https://github.com/swagger-api/swagger-ui/archive/refs/tags/v5.21.0.zip
       ZIP_FILE: swagger-ui.zip
       TEMP_DIR: _temp
       DEST_DIR: internal/app/librarios/resources/swagger-ui
@@ -55,17 +60,17 @@ tasks:
   # build
   # --------------------------------------------------------------------------
   build:
-    summary: "현재 플랫폼용으로만 스냅샷 빌드"
+    desc: "build snapshot for current platform"
     cmds:
       - goreleaser build --single-target --snapshot --clean
 
   build-snapshot-all:
-    summary: "모든 플랫폼용으로 스냅샷 빌드"
+    desc: "build snapshot for all platforms"
     cmds:
       - goreleaser build --snapshot --clean
 
   release-snapshot-all:
-    summary: "모든 플랫폼용으로 스냅샷 릴리즈 테스트"
+    desc: "build snapshot release for all platforms"
     cmds:
       - goreleaser release --snapshot --clean
 
@@ -142,6 +147,7 @@ tasks:
       - go run cmd/librarios/main.go {{.CLI_ARGS}}
 
   run-librarios-compose:
+    desc: "run librarios using docker-compose profile"
     aliases:
       - run-compose
     cmds:
@@ -153,12 +159,14 @@ tasks:
   # yes24
   # --------------------------------------------------------------------------
   build-yes24:
+    desc: "build yes24 preview downloader for current platform"
     cmds:
       - task: build
         vars:
           APP: yes24
 
   build-yes24-all:
+    desc: "build yes24 preview downloader for all platforms"
     cmds:
       - task: build-windows-amd64
         vars:
@@ -171,6 +179,7 @@ tasks:
           APP: yes24
 
   run-yes24:
+    desc: "run yes24 preview downloader"
     cmds:
       - go run cmd/yes24/*.go {{.CLI_ARGS}}
 
@@ -178,10 +187,12 @@ tasks:
   # test
   # --------------------------------------------------------------------------
   test:
+    desc: "run all tests"
     cmds:
       - go test -count=1 ./...
 
   test-librarios:
+    desc: "run librarios test"
     cmds:
       - go test -count=1 ./internal/app/librarios/...
 
@@ -189,15 +200,22 @@ tasks:
   # docker-compose
   # --------------------------------------------------------------------------
   db-restart:
-    dir: ../database
+    desc: "restart docker-compose DB"
+    dir: deployments/docker-compose
     cmds:
       - task restart
+
+  db-migrate:
+    desc: "migrate docker-compose DB"
+    dir: tools/database
+    cmds:
+      - task migrate-compose
 
   # --------------------------------------------------------------------------
   # security
   # --------------------------------------------------------------------------
-  security-scan:
-    summary: "Trivy를 사용한 보안 스캔 수행"
+  trivy:
+    desc: "run trivy for vulnerability scan"
     cmds:
       - trivy fs --scanners vuln,secret,misconfig
         --severity HIGH,CRITICAL

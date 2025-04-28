@@ -1,0 +1,22 @@
+name: librarios-compose
+services:
+  postgres:
+    image: postgres:17
+    container_name: librarios-dev-compose-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - librarios-dev-compose-postgres-data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    networks:
+      - librarios-dev-compose
+
+networks:
+  librarios-dev-compose:
+
+volumes:
+  librarios-dev-compose-postgres-data:

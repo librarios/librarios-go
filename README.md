@@ -2,6 +2,10 @@
 
 ## Quick Start
 
+```shell
+$ task install-tools
+```
+
 ### yes24 preview downloader
 
 ```shell
@@ -22,10 +26,18 @@ $ LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 
 ```shell
 $ task db-restart
+$ task db-migrate
 $ task run-compose
 ```
 
-* SwaggerUI: http://localhost:8080/swagger/index.html
+#### Swagger UI
+
+```shell
+# Generate swagger API json
+$ task swag
+```
+
+Open SwaggerUI: http://localhost:8080/swagger/index.html
 
 ## Release
 
@@ -40,6 +52,6 @@ $ GORELEASER_CURRENT_TAG="1.2.3" goreleaser release --skip validate --skip publi
 ## Vulnerability Scan
 
 ```shell
-$ task security-scan
+$ task trivy
 ```
 

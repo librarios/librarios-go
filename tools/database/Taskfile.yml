@@ -1,0 +1,91 @@
+version: '3'
+
+vars:
+  DOCKER_DATABASE_URL: "postgres://librarios:passw0rd@localhost:25432/librarios?sslmode=disable"
+
+tasks:
+  install:
+    desc: "install atlas"
+    cmds:
+      - task: install-atlas
+      - task: install-tbls
+
+  install-atlas:
+    desc: "install atlas"
+    cmds:
+      - brew install ariga/tap/atlas
+
+  install-tbls:
+    desc: "install tbls"
+    cmds:
+      - brew install k1LoW/tap/tbls
+
+  diff:
+    desc: "create a new migration diff"
+    cmds:
+      - ./scripts/migrate-diff.sh {{.NAME}}
+    vars:
+      NAME: '{{.CLI_ARGS | default "update"}}'
+
+  regen-last-diff:
+    desc: "regenerate last migration diff"
+    cmds:
+      - ./scripts/regen-last-diff.sh
+
+  new:
+    desc: "create a new migration sql"
+    cmds:
+      - atlas migrate new --dir file://migrations {{.CLI_ARGS}}
+
+  hash:
+    desc: "regenerate migration sql hash"
+    cmds:
+      - atlas migrate hash --dir file://migrations
+
+  dryrun-compose:
+    desc: "dryrun compose env"
+    cmds:
+      - atlas migrate apply --dry-run --env compose 
+        --var user=$POSTGRES_USER
+        --var password=$POSTGRES_PASSWORD
+        --var port=$POSTGRES_PORT
+        --var database=$POSTGRES_DB
+    dotenv: ['../../deployments/docker-compose/.env']
+
+  dryrun-prod:
+    desc: "dryrun prod env"
+    cmds:
+      - atlas migrate apply --dry-run --env prod
+        --var host=$POSTGRES_HOST
+        --var user=$POSTGRES_USER
+        --var password=$POSTGRES_PASSWORD
+        --var port=$POSTGRES_PORT
+        --var database=$POSTGRES_DB
+    dotenv: ['./.env.prod']
+
+  migrate-compose:
+    desc: "migrate compose env"
+    cmds:
+      - atlas migrate apply --env compose 
+        --var user=$POSTGRES_USER
+        --var password=$POSTGRES_PASSWORD
+        --var port=$POSTGRES_PORT
+        --var database=$POSTGRES_DB
+    dotenv: ['../../deployments/docker-compose/.env']
+
+  migrate-prod:
+    desc: "migrate prod env"
+    cmds:
+      - atlas migrate apply --env prod
+        --var host=$POSTGRES_HOST
+        --var user=$POSTGRES_USER
+        --var password=$POSTGRES_PASSWORD
+        --var port=$POSTGRES_PORT
+        --var database=$POSTGRES_DB
+    dotenv: ['./.env.prod']
+
+  doc:
+    desc: "generate DB schema docs"
+    cmds:
+      - tbls doc --dsn postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable --rm-dist
+    dotenv: ['../../deployments/docker-compose/.env']

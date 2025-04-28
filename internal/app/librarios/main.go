@@ -3,8 +3,12 @@ package librarios
 import (
 	"embed"
 	"fmt"
+	"github.com/librarios/librarios-go/internal/pkg/filepathx"
+	"goyave.dev/goyave/v5/config"
 	"log"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/librarios/librarios-go/internal/app/librarios/database/repository"
 	"github.com/librarios/librarios-go/internal/app/librarios/service/book"
@@ -53,11 +57,44 @@ func initFS() embedFS {
 	}
 }
 
+func getConfigFilePath(baseDirs ...string) string {
+	for _, baseDir := range baseDirs {
+		env := strings.ToLower(os.Getenv("GOYAVE_ENV"))
+		if env == "local" || env == "localhost" || env == "" {
+			cfgPath := filepath.Join(baseDir, "config.json")
+			if filepathx.Exists(cfgPath) {
+				return cfgPath
+			}
+		}
+		cfgPath := filepath.Join(baseDir, "config."+env+".json")
+		if filepathx.Exists(cfgPath) {
+			return cfgPath
+		}
+	}
+	return ""
+}
+
+func loadConfig() (*config.Config, error) {
+	cfgPath := getConfigFilePath("configs/librarios", "configs", "")
+	if cfgPath == "" {
+		return nil, errors.New("config file not found")
+	}
+
+	return config.LoadFrom(cfgPath)
+}
+
 func Main() {
 	fs := initFS()
 
+	cfg, err := loadConfig()
+	if err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err.(*errors.Error).String())
+		os.Exit(1)
+	}
+
 	opts := goyave.Options{
 		LangFS: fs.lang,
+		Config: cfg,
 	}
 
 	server, err := goyave.New(opts)

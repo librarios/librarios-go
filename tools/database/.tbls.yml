@@ -1,0 +1,17 @@
+name: Libraios
+
+desc: Librarios Database Documents
+
+docPath: ./docs/librarios
+
+includes:
+  - "public.*"
+
+exclude:
+  - "atlas_schema_revisions.*"
+
+templates:
+  md:
+    # https://github.com/k1LoW/tbls/tree/main/output/md/templates
+    index: './templates/md/index.md.tmpl'
+    table: './templates/md/table.md.tmpl'
