@@ -78,7 +78,14 @@ tasks:
   # dependencies
   # --------------------------------------------------------------------------
 
+  install:
+    desc: "install dependencies"
+    cmds:
+      - go get ./...
+      - go mod vendor
+
   update-all:
+    desc: "update all dependencies to latest version"
     cmds:
       - go get -u ./...
 

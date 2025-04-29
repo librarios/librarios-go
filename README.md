@@ -43,6 +43,7 @@ Open SwaggerUI: http://localhost:8080/swagger/index.html
 
 ```shell
 $ task install-goreleaser
+$ task install
 $ task release-snapshot-all
 
 # set release tag
