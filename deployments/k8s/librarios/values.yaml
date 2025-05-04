@@ -1,0 +1,24 @@
+replicaCount: 1
+
+image:
+  repository: librarios
+  pullPolicy: IfNotPresent
+  tag: ""
+
+app:
+  name: librarios
+  port: 8080
+  database:
+    host: postgres
+    name: postgres
+    password: lechuckPassw0rd
+    port: 5432
+    username: postgres
+
+service:
+  name: librarios
+  port: 8080
+
+ingress:
+  name: librarios-ingress
+  host: librarios.local

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.app.name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.app.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.app.name }}
+    spec:
+      containers:
+        - name: {{ .Values.app.name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.app.port }}
+          env:
+            - name: DATABASE_HOST
+              value: {{ .Values.app.database.host }}
+            - name: DATABASE_NAME
+              value: {{ .Values.app.database.name }}
+            - name: DATABASE_PASSWORD
+              value: {{ .Values.app.database.password }}
+            - name: DATABASE_PORT
+              value: "{{ .Values.app.database.port }}"
+            - name: DATABASE_USERNAME
+              value: {{ .Values.app.database.username }}

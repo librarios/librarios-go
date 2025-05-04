@@ -1,7 +1,7 @@
 {
     "app": {
         "name": "librarios",
-        "environment": "localhost",
+        "environment": "prod",
         "debug": true,
         "defaultLanguage": "en-US"
     },
@@ -24,11 +24,11 @@
     },
     "database": {
         "connection": "postgres",
-        "host": "librarios-postgres-nas",
-        "port": 5432,
-        "name": "librarios",
-        "username": "postgres",
-        "password": "lechuckPassw0rd",
+        "host": "${DATABASE_HOST}",
+        "port": "${DATABASE_PORT}",
+        "name": "${DATABASE_NAME}",
+        "username": "${DATABASE_USERNAME}",
+        "password": "${DATABASE_PASSWORD}",
         "options": "",
         "maxOpenConnections": 20,
         "maxIdleConnections": 20,

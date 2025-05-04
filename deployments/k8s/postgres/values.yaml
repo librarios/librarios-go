@@ -1,0 +1,5 @@
+service:
+  name: postgres
+  port: 5432
+  targetIP: 127.0.0.1
+  targetPort: 5432

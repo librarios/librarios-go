@@ -1,18 +1,18 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: librarios-ingress
+  name: {{ .Values.ingress.name }}
   annotations:
     kubernetes.io/ingress.class: "traefik"
 spec:
   rules:
-    - host: librarios.local
+    - host: {{ .Values.ingress.host }}
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: librarios
+                name: {{ .Values.service.name }}
                 port:
-                  number: 8080
+                  number: {{ .Values.service.port }}
