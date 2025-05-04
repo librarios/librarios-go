@@ -1,0 +1,47 @@
+version: "3"
+
+tasks:
+  install:
+    desc: "install tools for k3s cluster"
+    cmds:
+      - task: install-k3s
+      - task: install-tilt
+      - task: install-k9s
+
+  install-k3s:
+    desc: "install k3s"
+    cmds:
+      - curl -sfL https://get.k3s.io | K3S_KUBECONFIG_MODE=644 sh -
+      - mkdir -p ~/.kube
+      - cp /etc/rancher/k3s/k3s.yaml ~/.kube/k3s.yaml
+
+  uninstall-k3s:
+    desc: "uninstall k3s"
+    cmds:
+      - /usr/local/bin/k3s-uninstall.sh
+
+  stop-k3s:
+    desc: "stop k3s service"
+    cmds:
+      - sudo systemctl stop k3s
+
+  restart-k3s:
+    desc: "restart k3s service"
+    cmds:
+      - sudo systemctl restart k3s
+
+  install-tilt:
+    cmds:
+      - brew install tilt
+
+  install-k9s:
+    cmds:
+      - brew install k9s
+
+  setup-registry:
+    desc: "start local registry and integrate into k3s cluster"
+    cmds:
+      - docker run -d -p 5000:5000 --restart=always --name registry registry:2
+      - sudo cp registries.yaml /etc/rancher/k3s/registries.yaml
+      - task: restart-k3s
+

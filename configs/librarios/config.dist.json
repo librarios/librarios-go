@@ -6,7 +6,7 @@
         "defaultLanguage": "en-US"
     },
     "server": {
-        "host": "127.0.0.1",
+        "host": "0.0.0.0",
         "domain": "",
         "port": 8080,
         "writeTimeout": 10,
@@ -23,12 +23,12 @@
         }
     },
     "database": {
-        "connection": "none",
-        "host": "127.0.0.1",
-        "port": 0,
-        "name": "",
-        "username": "",
-        "password": "",
+        "connection": "postgres",
+        "host": "librarios-postgres-nas",
+        "port": 5432,
+        "name": "librarios",
+        "username": "postgres",
+        "password": "lechuckPassw0rd",
         "options": "",
         "maxOpenConnections": 20,
         "maxIdleConnections": 20,
