@@ -1,0 +1,14 @@
+image:
+  repository: postgres
+  tag: "17"
+  pullPolicy: IfNotPresent
+
+postgres:
+  user: postgres
+  password: passw0rd
+  db: librarios
+
+service:
+  name: postgres
+  type: ClusterIP
+  port: 5432

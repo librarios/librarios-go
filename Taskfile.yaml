@@ -218,6 +218,35 @@ tasks:
     cmds:
       - task migrate-compose
 
+
+  # --------------------------------------------------------------------------
+  # k3s
+  # --------------------------------------------------------------------------
+
+  k3s-up-internal:
+    desc: 'launch tilt project using internal DB'
+    cmds:
+      - tilt up
+
+  k3s-up-external:
+    desc: 'launch tilt project using external DB'
+    cmds:
+      - tilt up
+    env:
+      EXTERNAL_DB_ENABLED: true
+    dotenv: ['.env.external']
+
+  k3s-down-internal:
+    cmds:
+      - tilt down
+
+  k3s-down-external:
+    cmds:
+      - tilt down
+    env:
+      EXTERNAL_DB_ENABLED: true
+    dotenv: ['.env.external']
+
   # --------------------------------------------------------------------------
   # security
   # --------------------------------------------------------------------------

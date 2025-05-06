@@ -1,18 +1,18 @@
 # librarios
 
-## Quick Start
+## 1. Quick Start
 
 ```shell
 $ task install-tools
 ```
 
-### yes24 preview downloader
+### 1.1 yes24 preview downloader
 
 ```shell
 $ task run-yes24
 ```
 
-### importer
+### 1.2 importer
 
 ```shell
 # Scan book information files from '/mnt/ebooks/scan' and export to 'books.ndjson'
@@ -22,7 +22,9 @@ $ task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 $ LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 ```
 
-### librarios server
+### 1.3 librarios server
+
+#### docker-compose
 
 ```shell
 $ task db-restart
@@ -30,7 +32,31 @@ $ task db-migrate
 $ task run-compose
 ```
 
-#### Swagger UI
+#### k3s cluster
+
+To use internal DB:
+
+```shell
+$ task k3s-up-internal
+$ task k3s-down-internal
+```
+
+To use external DB:
+
+1. Create `.env.external` file.
+2. Set environment variables for your external DB:
+   ```dotenv
+   EXTERNAL_DB_IP=127.0.0.1
+   EXTERNAL_DB_PORT=5432
+   EXTERNAL_DB_PASSWORD=myPassword
+   ```
+3. Launch tilt project:
+   ```shell
+   $ task k3s-up-external
+   $ task k3s-down-external
+   ```
+
+#### 1.4 Swagger UI
 
 ```shell
 # Generate swagger API json
@@ -39,7 +65,7 @@ $ task swag
 
 Open SwaggerUI: http://localhost:8080/swagger/index.html
 
-## Release
+## 2. Release
 
 ```shell
 $ task install-goreleaser
@@ -50,7 +76,7 @@ $ task release-snapshot-all
 $ GORELEASER_CURRENT_TAG="1.2.3" goreleaser release --skip validate --skip publish --clean
 ```
 
-## Vulnerability Scan
+## 3. Vulnerability Scan
 
 ```shell
 $ task trivy

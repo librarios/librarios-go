@@ -10,8 +10,8 @@ app:
   port: 8080
   database:
     host: postgres
-    name: postgres
-    password: lechuckPassw0rd
+    name: librarios
+    password: passw0rd
     port: 5432
     username: postgres
 

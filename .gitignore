@@ -36,3 +36,4 @@ go.work
 
 # local configuration file
 config.json
+/.env.external
