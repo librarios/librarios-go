@@ -33,7 +33,7 @@ if use_external_db == 'true':
         set=[
             'image.repository=localhost:5000/librarios',
             'image.tag=latest',
-            'app.database.password={password}'.format(password=external_db_password),
+            'secret.databasePassword={password}'.format(password=external_db_password),
         ]
     ))
 else:

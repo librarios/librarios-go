@@ -48,7 +48,8 @@ To use external DB:
    ```dotenv
    EXTERNAL_DB_IP=127.0.0.1
    EXTERNAL_DB_PORT=5432
-   EXTERNAL_DB_PASSWORD=myPassword
+   # echo -n '<password>' | base64
+   EXTERNAL_DB_PASSWORD=cGFzc3cwcmQ=
    ```
 3. Launch tilt project:
    ```shell

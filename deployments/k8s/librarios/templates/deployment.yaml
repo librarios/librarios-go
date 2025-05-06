@@ -24,7 +24,10 @@ spec:
             - name: DATABASE_NAME
               value: {{ .Values.app.database.name }}
             - name: DATABASE_PASSWORD
-              value: {{ .Values.app.database.password }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: DATABASE_PASSWORD
             - name: DATABASE_PORT
               value: "{{ .Values.app.database.port }}"
             - name: DATABASE_USERNAME

@@ -1,4 +1,7 @@
 replicaCount: 1
+secret:
+  name: librarios-secret
+  databasePassword: "cGFzc3cwcmQ="
 
 image:
   repository: librarios
@@ -11,7 +14,6 @@ app:
   database:
     host: postgres
     name: librarios
-    password: passw0rd
     port: 5432
     username: postgres
 
