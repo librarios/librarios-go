@@ -10,6 +10,7 @@ builds:
     main: ./cmd/importer/main.go
     env:
       - CGO_ENABLED=0
+      - GOEXPERIMENT=jsonv2
     goos:
       - linux
       - windows
@@ -29,6 +30,7 @@ builds:
     main: ./cmd/librarios/main.go
     env:
       - CGO_ENABLED=0
+      - GOEXPERIMENT=jsonv2
     goos:
       - linux
       - darwin
@@ -45,6 +47,7 @@ builds:
     main: ./cmd/yes24/main.go
     env:
       - CGO_ENABLED=0
+      - GOEXPERIMENT=jsonv2
     goos:
       - linux
       - windows
