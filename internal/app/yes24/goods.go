@@ -13,14 +13,23 @@ import (
 )
 
 type GoodsInfo struct {
-	Name        string        `json:"name"`
-	Description string        `json:"description"`
-	Genre       string        `json:"genre"`
-	Keywords    string        `json:"keywords"`
-	Author      NameWithType  `json:"author"`
-	Publisher   NameWithType  `json:"publisher"`
-	Url         string        `json:"url"`
-	WorkExample []WorkExample `json:"workExample"`
+	Context       string       `json:"@context"`
+	Type          string       `json:"@type"`
+	Name          string       `json:"name"`
+	Image         string       `json:"image"`
+	Description   string       `json:"description"`
+	Genre         []string     `json:"genre"`
+	Keywords      string       `json:"keywords"`
+	ISBN          string       `json:"isbn"`
+	BookFormat    string       `json:"bookFormat"`
+	DatePublished string       `json:"datePublished"`
+	NumberOfPages int          `json:"numberOfPages"`
+	InLanguage    string       `json:"inLanguage"`
+	URL           string       `json:"url"`
+	Author        NameWithType `json:"author"`
+	Publisher     NameWithType `json:"publisher"`
+	ImageObject   ImageObject  `json:"imageObject"`
+	Offers        Offers       `json:"offers"`
 }
 
 type NameWithType struct {
@@ -28,21 +37,23 @@ type NameWithType struct {
 	Name string `json:"name"`
 }
 
-type WorkExample struct {
-	Isbn            string          `json:"isbn"`
-	DatePublished   string          `json:"datePublished"`
-	PotentialAction PotentialAction `json:"potentialAction"`
+type ImageObject struct {
+	Type            string       `json:"@type"`
+	ContentURL      string       `json:"contentUrl"`
+	Name            string       `json:"name"`
+	Description     string       `json:"description"`
+	CreditText      string       `json:"creditText"`
+	Creator         NameWithType `json:"creator"`
+	CopyrightNotice string       `json:"copyrightNotice"`
 }
 
-type PotentialAction struct {
-	ExpectsAcceptanceOf ExpectsAcceptanceOf `json:"expectsAcceptanceOf"`
-}
-
-type ExpectsAcceptanceOf struct {
+type Offers struct {
 	Type          string `json:"@type"`
-	Price         string `json:"price"`
+	Price         int    `json:"price"`
 	PriceCurrency string `json:"priceCurrency"`
 	Availability  string `json:"availability"`
+	URL           string `json:"url"`
+	ItemCondition string `json:"itemCondition"`
 }
 
 func getGoodsHtml(id string) (string, error) {
@@ -53,7 +64,7 @@ func getGoodsHtml(id string) (string, error) {
 func newBookInfoFromGoodsInfo(info GoodsInfo) *model.BookInfo {
 	keywords := strings.Split(info.Keywords, ",")
 	authors, translators, reviewers := parseAuthor(info.Author.Name)
-	work := info.WorkExample[0]
+	offers := info.Offers
 
 	return &model.BookInfo{
 		Title:         html.UnescapeString(info.Name),
@@ -64,11 +75,12 @@ func newBookInfoFromGoodsInfo(info GoodsInfo) *model.BookInfo {
 		Translators:   translators,
 		Reviewers:     reviewers,
 		Publisher:     info.Publisher.Name,
-		Isbn:          work.Isbn,
-		PublishedDate: work.DatePublished,
-		Price:         work.PotentialAction.ExpectsAcceptanceOf.Price,
-		PriceCurrency: work.PotentialAction.ExpectsAcceptanceOf.PriceCurrency,
-		Url:           info.Url,
+		ISBN:          info.ISBN,
+		PublishedDate: info.DatePublished,
+		Pages:         info.NumberOfPages,
+		Price:         fmt.Sprintf("%d", offers.Price),
+		PriceCurrency: offers.PriceCurrency,
+		URL:           info.URL,
 	}
 }
 
@@ -132,9 +144,26 @@ func extractBookInfo(htmlText string) (*model.BookInfo, error) {
 	infoJson := matches[1]
 	var info GoodsInfo
 	if err := json.Unmarshal([]byte(infoJson), &info); err != nil {
+		logger.Error("failed to unmarshal goods info JSON", "error", err.Error(), "json", infoJson)
 		return nil, err
 	}
 
 	bookInfo := newBookInfoFromGoodsInfo(info)
+
+	// extract original title
+	originalTitle := extractOriginalTitle(htmlText)
+	if originalTitle != "" {
+		bookInfo.OriginalTitle = html.UnescapeString(originalTitle)
+	}
+
 	return bookInfo, nil
+}
+
+func extractOriginalTitle(htmlText string) string {
+	re := regexp.MustCompile(`원제 : <a.*>(.+)<\/a>`)
+	matches := re.FindStringSubmatch(htmlText)
+	if len(matches) > 1 {
+		return strings.TrimSpace(matches[1])
+	}
+	return ""
 }

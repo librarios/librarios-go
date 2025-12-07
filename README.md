@@ -2,43 +2,47 @@
 
 ## 1. Quick Start
 
-```shell
-$ task install-tools
+```bash
+task install-tools
 ```
 
 ### 1.1 yes24 preview downloader
 
-```shell
-$ task run-yes24
+```bash
+# Run yes24 preview downloader
+task run-yes24
+
+# Build binaries
+task build-yes24-all
 ```
 
 ### 1.2 importer
 
-```shell
+```bash
 # Scan book information files from '/mnt/ebooks/scan' and export to 'books.ndjson'
-$ task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
+task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 
 # Use LOG_LEVEL to change logLevel
-$ LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
+LOG_LEVEL=debug task run-importer -- scan /Volumes/ebooks/scan -o books.ndjson
 ```
 
 ### 1.3 librarios server
 
 #### docker-compose
 
-```shell
-$ task db-restart
-$ task db-migrate
-$ task run-compose
+```bash
+task db-restart
+task db-migrate
+task run-compose
 ```
 
 #### k3s cluster
 
 To use internal DB:
 
-```shell
-$ task k3s-up-internal
-$ task k3s-down-internal
+```bash
+task k3s-up-internal
+task k3s-down-internal
 ```
 
 To use external DB:
@@ -52,34 +56,34 @@ To use external DB:
    EXTERNAL_DB_PASSWORD=cGFzc3cwcmQ=
    ```
 3. Launch tilt project:
-   ```shell
-   $ task k3s-up-external
-   $ task k3s-down-external
+   ```bash
+   task k3s-up-external
+   task k3s-down-external
    ```
 
 #### 1.4 Swagger UI
 
-```shell
+```bash
 # Generate swagger API json
-$ task swag
+task swag
 ```
 
 Open SwaggerUI: http://localhost:8080/swagger/index.html
 
 ## 2. Release
 
-```shell
-$ task install-goreleaser
-$ task install
-$ task release-snapshot-all
+```bash
+task install-goreleaser
+task install
+task release-snapshot-all
 
 # set release tag
-$ GORELEASER_CURRENT_TAG="1.2.3" goreleaser release --skip validate --skip publish --clean
+GORELEASER_CURRENT_TAG="1.2.3" goreleaser release --skip validate --skip publish --clean
 ```
 
 ## 3. Vulnerability Scan
 
-```shell
-$ task trivy
+```bash
+task trivy
 ```
 

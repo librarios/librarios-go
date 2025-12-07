@@ -100,15 +100,7 @@ tasks:
 
   build-importer-all:
     cmds:
-      - task: build-windows-amd64
-        vars:
-          APP: importer
-      - task: build-darwin-arm64
-        vars:
-          APP: importer
-      - task: build-linux-amd64
-        vars:
-          APP: importer
+      - goreleaser build --snapshot --clean --id importer
 
   run-importer:
     cmds:
@@ -139,15 +131,7 @@ tasks:
 
   build-librarios-all:
     cmds:
-      - task: build-windows-amd64
-        vars:
-          APP: librarios
-      - task: build-darwin-arm64
-        vars:
-          APP: librarios
-      - task: build-linux-amd64
-        vars:
-          APP: librarios
+      - goreleaser build --snapshot --clean --id librarios
 
   run-librarios:
     cmds:
@@ -175,15 +159,7 @@ tasks:
   build-yes24-all:
     desc: "build yes24 preview downloader for all platforms"
     cmds:
-      - task: build-windows-amd64
-        vars:
-          APP: yes24
-      - task: build-darwin-arm64
-        vars:
-          APP: yes24
-      - task: build-linux-amd64
-        vars:
-          APP: yes24
+      - goreleaser build --snapshot --clean --id yes24
 
   run-yes24:
     desc: "run yes24 preview downloader"

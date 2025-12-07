@@ -2,18 +2,20 @@ package model
 
 type BookInfo struct {
 	Title         string
+	OriginalTitle string
 	Description   string
-	Genre         string
+	Genre         []string
 	Keywords      []string
 	Authors       []string
 	Translators   []string
 	Reviewers     []string
 	Publisher     string
-	Isbn          string
+	ISBN          string
 	PublishedDate string
+	Pages         int
 	Price         string
 	PriceCurrency string
-	Url           string
+	URL           string
 }
 
 func (b *BookInfo) GetPublishedYear() string {

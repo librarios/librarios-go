@@ -37,9 +37,9 @@ func CreateFilename(bookInfo *model.BookInfo, includeAuthor bool) string {
 
 func WriteBookInfo(info *model.BookInfo, filename string) error {
 	lines := []string{
-		fmt.Sprintf("isbn=%s", info.Isbn),
+		fmt.Sprintf("isbn=%s", info.ISBN),
 		"origPubDate=",
-		"origTitle=",
+		fmt.Sprintf("origTitle=%s", info.OriginalTitle),
 		fmt.Sprintf("pubDate=%s", info.PublishedDate),
 		"scanDate=",
 		"scanPages=",
