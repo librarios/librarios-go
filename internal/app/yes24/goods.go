@@ -14,7 +14,7 @@ import (
 
 type GoodsInfo struct {
 	Context       string       `json:"@context"`
-	Type          string       `json:"@type"`
+	Type          []string     `json:"@type"`
 	Name          string       `json:"name"`
 	Image         string       `json:"image"`
 	Description   string       `json:"description"`
