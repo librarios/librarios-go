@@ -16,7 +16,7 @@ type GoodsInfo struct {
 	Context       string       `json:"@context"`
 	Type          []string     `json:"@type"`
 	Name          string       `json:"name"`
-	Image         string       `json:"image"`
+	Image         ImageObject  `json:"image"`
 	Description   string       `json:"description"`
 	Genre         []string     `json:"genre"`
 	Keywords      string       `json:"keywords"`
@@ -28,7 +28,6 @@ type GoodsInfo struct {
 	URL           string       `json:"url"`
 	Author        NameWithType `json:"author"`
 	Publisher     NameWithType `json:"publisher"`
-	ImageObject   ImageObject  `json:"imageObject"`
 	Offers        Offers       `json:"offers"`
 }
 
