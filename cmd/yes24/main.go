@@ -19,18 +19,28 @@ type CLIOptions struct {
 }
 
 func startCLI(opts CLIOptions) {
+	// basename defaults to goods ID so preview download can proceed
+	// even when book info parsing fails.
+	basename := opts.id
+
 	info, err := yes24.GetBookInfo(opts.id)
 	if err != nil {
 		logger.Error("failed to get book info", "id", opts.id, "error", err.Error())
-		os.Exit(1)
-	}
+		// JSON 파싱 등에 실패해도 preview 다운로드는 계속 진행한다.
+		// preview를 받지 않는 경우에만 종료한다.
+		if !opts.preview {
+			os.Exit(1)
+		}
+	} else {
+		basename = yes24.CreateFilename(info, opts.author)
 
-	basename := yes24.CreateFilename(info, opts.author)
-
-	bookInfoFilename := fmt.Sprintf("%s.txt", basename)
-	if err := yes24.WriteBookInfo(info, bookInfoFilename); err != nil {
-		logger.Error("failed to write book info", "id", opts.id, "error", err.Error())
-		os.Exit(1)
+		bookInfoFilename := fmt.Sprintf("%s.txt", basename)
+		if err := yes24.WriteBookInfo(info, bookInfoFilename); err != nil {
+			logger.Error("failed to write book info", "id", opts.id, "error", err.Error())
+			if !opts.preview {
+				os.Exit(1)
+			}
+		}
 	}
 
 	if opts.preview {

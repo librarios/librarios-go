@@ -143,8 +143,17 @@ func extractBookInfo(htmlText string) (*model.BookInfo, error) {
 	infoJson := matches[1]
 	var info GoodsInfo
 	if err := json.Unmarshal([]byte(infoJson), &info); err != nil {
-		logger.Error("failed to unmarshal goods info JSON", "error", err.Error(), "json", infoJson)
-		return nil, err
+		// 타입 불일치(UnmarshalTypeError)는 해당 필드만 건너뛰고 나머지 필드는
+		// 정상적으로 채워지므로, 파싱된 부분 데이터를 그대로 사용한다.
+		// (스키마 변경 등으로 일부 필드 타입이 바뀌어도 정보 추출이 가능하도록)
+		var typeErr *json.UnmarshalTypeError
+		if errors.As(err, &typeErr) {
+			logger.Warn("goods info partially parsed; skipping mismatched field",
+				"field", typeErr.Field, "error", err.Error())
+		} else {
+			logger.Error("failed to unmarshal goods info JSON", "error", err.Error(), "json", infoJson)
+			return nil, err
+		}
 	}
 
 	bookInfo := newBookInfoFromGoodsInfo(info)
