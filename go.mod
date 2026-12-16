@@ -7,7 +7,9 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.6
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/deckarep/golang-set/v2 v2.8.0
+	github.com/dop251/goja v0.0.0-20251121114222-56b1242a5f86
 	github.com/swaggo/swag v1.16.6
+	golang.org/x/net v0.43.0
 	gorm.io/datatypes v1.2.6
 	gorm.io/gorm v1.30.1
 	goyave.dev/goyave/v5 v5.7.0
@@ -27,6 +29,7 @@ require (
 	github.com/go-openapi/jsonreference v0.21.0 // indirect
 	github.com/go-openapi/spec v0.21.0 // indirect
 	github.com/go-openapi/swag v0.23.1 // indirect
+	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
 	github.com/go-sql-driver/mysql v1.9.3 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect

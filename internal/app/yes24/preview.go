@@ -1,107 +1,50 @@
 package yes24
 
 import (
-	"encoding/json"
-	"errors"
 	"fmt"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
-	"regexp"
-	"strings"
 
 	"github.com/librarios/librarios-go/internal/pkg/net"
 )
 
-func getPreviewHtml(id string) (string, error) {
-	url := fmt.Sprintf("https://www.yes24.com/Product/Viewer/Preview/%s", id)
-	return net.GetHtml(url)
-}
-
-type PreviewInput struct {
-	Pages struct {
-		Page []PagePreview `json:"PAGE"`
-	}
-	PageDomain string `json:"pagedomain"`
-	GoodsNo    string `json:"goodsno"`
-}
-
-type PagePreview struct {
-	GoodsNo      int32
-	OrderNo      int8
-	OriginalName string
-	SmallImage   PreviewImage
-	MiddleImage  PreviewImage
-	LargeImage   PreviewImage
-	Bookmark     string
-}
-
-type PreviewImage struct {
-	Name     string
-	Width    int16
-	Height   int16
-	FileSize int32
-}
-
-func extractPreviewImageUrls(html string) ([]string, error) {
-	// find preview definition block
-	re := regexp.MustCompile(`(?m)var input = ({(\n|.)*?});`)
-	matches := re.FindStringSubmatch(html)
-	if len(matches) == 0 {
-		return nil, errors.New("no preview for this book")
-	}
-
-	// parse preview definition JSON
-	inputJson := matches[1]
-	inputJson = strings.ReplaceAll(inputJson, "'isonepagemode': onepagemode,", "")
-	inputJson = strings.ReplaceAll(inputJson, "'", "\"")
-
-	var input PreviewInput
-	if err := json.Unmarshal([]byte(inputJson), &input); err != nil {
-		return nil, err
-	}
-
-	// create preview image URL list
-	var urls []string
-	for _, preview := range input.Pages.Page {
-		url := fmt.Sprintf("%s/%s", input.PageDomain, preview.LargeImage.Name)
-		urls = append(urls, url)
-	}
-	return urls, nil
+type previewImage struct {
+	url      *url.URL
+	filename string
 }
 
 type DownloadPreviewImageListener func(filename string, total, downloaded int)
 
 func DownloadPreviewImages(id string, dir string, listener DownloadPreviewImageListener) error {
-	html, err := getPreviewHtml(id)
+	viewer, err := net.GetHtml(fmt.Sprintf("https://www.yes24.com/Product/Viewer/Preview/%s", id))
 	if err != nil {
 		return err
 	}
-
-	urls, err := extractPreviewImageUrls(html)
+	images, err := extractPreviewImages(viewer)
 	if err != nil {
 		return err
 	}
-
-	if err = os.MkdirAll(dir, 0o777); err != nil {
+	if err := os.MkdirAll(dir, 0o777); err != nil {
 		return err
 	}
-
-	count := len(urls)
-	for i, url := range urls {
-		ext := filepath.Ext(url)
-		filenameNo := i + 1
-		if filenameNo == count {
-			filenameNo = 999
+	for i, image := range images {
+		filename := filepath.Join(dir, image.filename)
+		if err := net.Download(image.url.String(), filename); err != nil {
+			return fmt.Errorf("failed to download %s: %w", image.url, err)
 		}
-		outputFilename := filepath.Join(dir, fmt.Sprintf("%03d%s", filenameNo, ext))
-		if err = net.Download(url, outputFilename); err != nil {
-			return fmt.Errorf("failed to download %s : %+v", url, err)
-		} else {
-			if listener != nil {
-				listener(outputFilename, count, i+1)
-			}
+		if listener != nil {
+			listener(filename, len(images), i+1)
 		}
 	}
-
 	return nil
+}
+
+func newPreviewImage(rawURL string, number int) (previewImage, error) {
+	u, err := url.Parse(rawURL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return previewImage{}, fmt.Errorf("invalid preview image URL %q", rawURL)
+	}
+	return previewImage{url: u, filename: fmt.Sprintf("%03d%s", number, path.Ext(u.Path))}, nil
 }
